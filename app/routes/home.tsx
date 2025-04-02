@@ -1,5 +1,6 @@
 import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
+import { Welcome } from "../components/welcome";
+import { Outlet } from "react-router";
 
 export function meta({}: Route.MetaArgs) {
   return [

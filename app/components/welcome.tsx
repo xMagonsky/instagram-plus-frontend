@@ -1,5 +1,5 @@
-import logoDark from "./logo-dark.svg";
-import logoLight from "./logo-light.svg";
+import logoDark from "../resources/logo-dark.svg";
+import logoLight from "../resources/logo-light.svg";
 
 export function Welcome() {
   return (
