@@ -59,13 +59,13 @@ export function Login() {
             className="w-full px-4 py-2 border rounded"
           />
           {errors.email && (
-  <p className="text-red-600 text-sm mt-1 animate-fade-in flex items-center gap-1">
-    <svg className="w-4 h-4 fill-red-600" viewBox="0 0 20 20">
-      <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-2h2v2zm0-4H9V5h2v6z"/>
-    </svg>
-    {errors.email}
-  </p>
-)}
+            <p className="text-red-600 text-sm mt-1 animate-fade-in flex items-center gap-1">
+              <svg className="w-4 h-4 fill-red-600" viewBox="0 0 20 20">
+                <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-2h2v2zm0-4H9V5h2v6z" />
+              </svg>
+              {errors.email}
+            </p>
+          )}
 
         </div>
 
@@ -78,13 +78,13 @@ export function Login() {
             className="w-full px-4 py-2 border rounded"
           />
           {errors.password && (
-  <p className="text-red-600 text-sm mt-1 animate-fade-in flex items-center gap-1">
-    <svg className="w-4 h-4 fill-red-600" viewBox="0 0 20 20">
-      <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-2h2v2zm0-4H9V5h2v6z"/>
-    </svg>
-    {errors.password}
-  </p>
-)}
+            <p className="text-red-600 text-sm mt-1 animate-fade-in flex items-center gap-1">
+              <svg className="w-4 h-4 fill-red-600" viewBox="0 0 20 20">
+                <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-2h2v2zm0-4H9V5h2v6z" />
+              </svg>
+              {errors.password}
+            </p>
+          )}
 
         </div>
 
