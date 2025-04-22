@@ -4,4 +4,7 @@ export default [
     index("routes/home.tsx"),
     route("front-page", "./routes/front-pages/index.tsx"),
     route("login", "./routes/front-pages/login.tsx"), 
+    route("explore", "./routes/front-pages/explore.tsx"), 
+    route("profile", "./routes/front-pages/profile.tsx"), 
+    route("add", "./routes/front-pages/add.tsx"), 
 ] satisfies RouteConfig;
