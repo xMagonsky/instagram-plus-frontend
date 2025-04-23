@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NavLink } from "react-router";
 
 export function Login() {
   const [email, setEmail] = useState("");
@@ -92,7 +93,9 @@ export function Login() {
           type="submit"
           className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600"
         >
-          Zaloguj się
+          <NavLink to="/" end>
+            Zaloguj się
+          </NavLink>
         </button>
 
         {formMessage && (
