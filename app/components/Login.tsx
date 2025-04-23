@@ -55,7 +55,7 @@ export function Login() {
 
       const data = await response.json();
       setFormMessage("✅ Zalogowano pomyślnie!");
-      navigate("/add");
+      navigate("/");
     } catch (err) {
       setFormMessage("🔴 Wystąpił błąd podczas logowania");
     }
