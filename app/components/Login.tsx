@@ -4,7 +4,9 @@ import { Link, NavLink, useNavigate } from "react-router";
 export function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
+    {}
+  );
   const [formMessage, setFormMessage] = useState("");
 
   let navigate = useNavigate();
@@ -35,15 +37,14 @@ export function Login() {
     if (!validate()) return;
 
     try {
-      
       const response = await fetch("http://localhost:5069/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          "username": email,
-          "password": password,
+          username: email,
+          password: password,
         }),
         credentials: "include",
       });
@@ -54,9 +55,7 @@ export function Login() {
 
       const data = await response.json();
       setFormMessage("✅ Zalogowano pomyślnie!");
-      navigate("/front-page");
-
-
+      navigate("/add");
     } catch (err) {
       setFormMessage("🔴 Wystąpił błąd podczas logowania");
     }
@@ -86,7 +85,6 @@ export function Login() {
               {errors.email}
             </p>
           )}
-
         </div>
 
         <div>
@@ -105,7 +103,6 @@ export function Login() {
               {errors.password}
             </p>
           )}
-
         </div>
 
         <button
@@ -120,10 +117,15 @@ export function Login() {
         )}
 
         <div className="text-sm text-center mt-4">
-          <a href="#" className="text-blue-500 hover:underline">Zapomniałeś hasła?</a>
+          <a href="#" className="text-blue-500 hover:underline">
+            Zapomniałeś hasła?
+          </a>
         </div>
         <div className="text-sm text-center">
-          Nie masz konta? <a href="#" className="text-blue-500 hover:underline">Zarejestruj się</a>
+          Nie masz konta?{" "}
+          <a href="#" className="text-blue-500 hover:underline">
+            Zarejestruj się
+          </a>
         </div>
       </form>
     </div>
