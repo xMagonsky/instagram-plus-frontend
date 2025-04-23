@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 
 export function Login() {
   const [email, setEmail] = useState("");
@@ -7,20 +7,22 @@ export function Login() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formMessage, setFormMessage] = useState("");
 
+  let navigate = useNavigate();
+
   const validate = () => {
     const newErrors: typeof errors = {};
 
-    if (!email) {
-      newErrors.email = "Email jest wymagany";
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
-      newErrors.email = "Nieprawidłowy email";
-    }
+    // if (!email) {
+    //   newErrors.email = "Email jest wymagany";
+    // } else if (!/\S+@\S+\.\S+/.test(email)) {
+    //   newErrors.email = "Nieprawidłowy email";
+    // }
 
-    if (!password) {
-      newErrors.password = "Hasło jest wymagane";
-    } else if (password.length < 8) {
-      newErrors.password = "Hasło musi mieć co najmniej 8 znaków";
-    }
+    // if (!password) {
+    //   newErrors.password = "Hasło jest wymagane";
+    // } else if (password.length < 8) {
+    //   newErrors.password = "Hasło musi mieć co najmniej 8 znaków";
+    // }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -33,9 +35,26 @@ export function Login() {
     if (!validate()) return;
 
     try {
-      // 
-      //
-      //
+      
+      const response = await fetch("http://localhost:5069/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          "username": email,
+          "password": password,
+        }),
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Nieprawidłowe dane logowania");
+      }
+
+      const data = await response.json();
+      setFormMessage("✅ Zalogowano pomyślnie!");
+      navigate("/front-page");
 
 
     } catch (err) {
@@ -93,9 +112,7 @@ export function Login() {
           type="submit"
           className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600"
         >
-          <NavLink to="/" end>
-            Zaloguj się
-          </NavLink>
+          Zaloguj się
         </button>
 
         {formMessage && (
