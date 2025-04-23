@@ -1,0 +1,30 @@
+import { User, PlusSquare, Compass } from "lucide-react";
+import { useNavigate } from "react-router";
+
+export default function Navbar() {
+  const navigate = useNavigate();
+
+  return (
+    <div className="flex items-center justify-between px-4 py-3 bg-white shadow">
+      <input
+        type="text"
+        placeholder="Szukaj"
+        className="flex-1 px-4 py-2 border rounded-md max-w-xs"
+      />
+      <div className="flex space-x-4 ml-4">
+        <Compass
+          className="cursor-pointer hover:text-blue-500"
+          onClick={() => navigate("/explore")}
+        />
+        <PlusSquare
+          className="cursor-pointer hover:text-blue-500"
+          onClick={() => navigate("/add")}
+        />
+        <User
+          className="cursor-pointer hover:text-blue-500"
+          onClick={() => navigate("/profile")}
+        />
+      </div>
+    </div>
+  );
+}
