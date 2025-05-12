@@ -1,4 +1,4 @@
-import { User, PlusSquare, Compass } from "lucide-react";
+import { User, PlusSquare, Compass, Home} from "lucide-react";
 import { useNavigate } from "react-router";
 
 export default function Navbar() {
@@ -12,6 +12,10 @@ export default function Navbar() {
         className="flex-1 px-4 py-2 border rounded-md max-w-xs"
       />
       <div className="flex space-x-4 ml-4">
+         <Home
+          className="cursor-pointer hover:text-blue-500"
+          onClick={() => navigate("/")}
+        />
         <Compass
           className="cursor-pointer hover:text-blue-500"
           onClick={() => navigate("/explore")}
