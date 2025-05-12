@@ -1,8 +1,16 @@
 import { User, PlusSquare, Compass, Home} from "lucide-react";
 import { useNavigate } from "react-router";
+import { useState } from "react";
+import { AddPost } from "./AddPost";
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const [showAddPost, setShowAddPost] = useState(false);
+
+  const handlePostAdded = (newPost: any) => {
+    setShowAddPost(false);
+    navigate("/"); // Nawigacja do strony głównej po dodaniu posta
+  };
 
   return (
     <div className="flex items-center justify-between px-4 py-3 bg-white shadow">
@@ -22,13 +30,20 @@ export default function Navbar() {
         />
         <PlusSquare
           className="cursor-pointer hover:text-blue-500"
-          onClick={() => navigate("/add")}
+          onClick={() => setShowAddPost(true)}
         />
         <User
           className="cursor-pointer hover:text-blue-500"
           onClick={() => navigate("/profile")}
         />
       </div>
+      {/* Modal do dodawania posta */}
+      {showAddPost && (
+        <AddPost
+          onPostAdded={handlePostAdded}
+          onCancel={() => setShowAddPost(false)}
+        />
+      )}
     </div>
   );
 }

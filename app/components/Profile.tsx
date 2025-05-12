@@ -17,7 +17,7 @@ interface UserData {
 interface PostData {
   id: number;
   image: string;
-  description?: string;
+  description: string;
   likes: number;
   timestamp?: Date;
 }
