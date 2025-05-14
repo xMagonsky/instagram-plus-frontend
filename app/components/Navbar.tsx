@@ -20,7 +20,7 @@ export default function Navbar() {
         className="flex-1 px-4 py-2 border rounded-md max-w-xs"
       />
       <div className="flex space-x-4 ml-4">
-         <Home
+        <Home
           className="cursor-pointer hover:text-blue-500"
           onClick={() => navigate("/")}
         />
@@ -34,7 +34,10 @@ export default function Navbar() {
         />
         <User
           className="cursor-pointer hover:text-blue-500"
-          onClick={() => navigate("/profile")}
+          onClick={() => {
+            const username = localStorage.getItem("username");
+            navigate(`/profile/${username}`);
+          }}
         />
       </div>
       {/* Modal do dodawania posta */}

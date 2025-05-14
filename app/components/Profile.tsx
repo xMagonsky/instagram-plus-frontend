@@ -83,7 +83,7 @@ export function Profile() {
           postsCount: 0, // To będzie później zaktualizowane po pobraniu postów
           followers: profileData.followers_count || 0,
           following: profileData.following_count || 0,
-          profileImage: profileData.profile_image_url ? `http://localhost:5069${profileData.profile_image_url}` : "/api/placeholder/150/150"
+          profileImage: profileData.profile_image_url ? `http://localhost${profileData.profile_image_url}` : "/api/placeholder/150/150"
         });
         
         // Pobieranie postów użytkownika
@@ -130,7 +130,7 @@ export function Profile() {
       // Przekształcamy posty z formatu backendowego na format używany w komponencie
       const formattedPosts = userPosts.map((post: any) => ({
         id: post.id,
-        image: post.image_url ? `http://localhost:5069${post.image_url}` : "/api/placeholder/300/300",
+        image: post.image_url ? `http://localhost${post.image_url}` : "",
         description: post.description || "",
         likes: post.likes_count || 0,
         timestamp: post.creation_timestamp ? new Date(post.creation_timestamp) : undefined
