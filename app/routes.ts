@@ -9,7 +9,7 @@ export default [
     layout("./routes/management/require-auth.tsx", [
         index("./routes/home.tsx"),
         route("explore", "./routes/front-pages/explore.tsx"),
-        route("profile", "./routes/front-pages/profile.tsx"),
+        route("profile/:username", "./routes/front-pages/profile.tsx"),
     ]),
 
 
