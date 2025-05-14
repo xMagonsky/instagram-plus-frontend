@@ -8,7 +8,7 @@ interface Post {
   create_timestamp: string;
   author_name: string;
   likes_count: number;
-  already_liked: boolean;
+  already_liked: boolean; //DOBRY a
 }
 
 interface PostProps {
