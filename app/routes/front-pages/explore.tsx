@@ -27,7 +27,7 @@ export default function Explore() {
   useEffect(() => {
     const fetchExplorePosts = async () => {
       try {
-        const response = await fetch("http://localhost:5069/explore/posts", {
+        const response = await fetch("http://localhost:5069/posts", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
