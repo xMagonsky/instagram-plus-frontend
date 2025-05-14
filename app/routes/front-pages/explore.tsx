@@ -48,7 +48,7 @@ export default function Explore() {
                   >
                     <div className="relative w-full h-full">
                       <img
-                        src={`http://localhost:5069${post.image_url}`}
+                        src={`http://localhost${post.image_url}`}
                         alt={`Post by ${post.author_name}`}
                         className="object-cover w-full h-full"
                       />
