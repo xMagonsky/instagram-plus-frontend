@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Grid, Heart } from "lucide-react";
 import Navbar from "../../components/Navbar";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 interface ExplorePost {
   id: number;
