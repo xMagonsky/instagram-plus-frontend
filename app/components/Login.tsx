@@ -53,7 +53,7 @@ export function Login() {
 
       setFormMessage("✅ Zalogowano pomyślnie!");
       // Przekierowanie po udanym logowaniu
-      setTimeout(() => navigate("/"), 1000);
+      setTimeout(() => navigate("/"), 100);
     } catch (err) {
       setFormMessage(`🔴 ${err instanceof Error ? err.message : "Wystąpił błąd podczas logowania"}`);
     } finally {
