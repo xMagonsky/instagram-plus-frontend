@@ -8,7 +8,7 @@ export default function ProfilePage({ params }: Route.ComponentProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
-      <Profile />
+      <Profile username={params.username} />
     </div>
   );
 }

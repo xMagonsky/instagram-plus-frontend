@@ -22,13 +22,13 @@ interface PostData {
   timestamp?: Date;
 }
 
-export function Profile() {
+export function Profile({ username }: { username: string }) {
   // ID użytkownika na sztywno - to jest ID, które na pewno istnieje w bazie
   const userId = "10"; 
   
   // stan z danymi uzytkownika
   const [userData, setUserData] = useState<UserData>({
-    username: "",
+    username: username || "",
     fullName: "",
     bio: "",
     postsCount: 0,
@@ -52,11 +52,10 @@ export function Profile() {
     const fetchUserProfile = async () => {
       try {
         setIsLoading(true);
-        console.log("Pobieranie profilu użytkownika z ID:", userId);
         
         // Ważne: upewnij się, że ten endpoint jest poprawny zgodnie z backendem
         // Na podstawie błędu 404, wygląda na to, że URL mógł się zmienić
-        const response = await fetch(`http://localhost:5069/profile/${userId}`, {
+        const response = await fetch(`http://localhost:5069/profile/${username}`, {
           method: 'GET',
           credentials: 'include',
           headers: {
@@ -77,7 +76,7 @@ export function Profile() {
         
         // Przekształcamy dane z formatu backendowego na format używany w komponencie
         setUserData({
-          username: profileData.username || "",
+          username: profileData.username || username || "",
           fullName: `${profileData.name || ""} ${profileData.surname || ""}`.trim(),
           bio: profileData.description || "",
           postsCount: 0, // To będzie później zaktualizowane po pobraniu postów

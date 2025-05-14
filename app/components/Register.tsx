@@ -113,9 +113,11 @@ export function Register() {
         const data = await response.json();
         throw new Error(data.error || "Błąd rejestracji");
       }
+      const data = await response.json();
 
       setFormMessage("✅ Konto zostało utworzone pomyślnie!");
       localStorage.setItem("username", username);
+      localStorage.setItem("user_id", data.user_id);
       // Przekierowanie po udanej rejestracji
       setTimeout(() => navigate("/"), 100);
     } catch (err) {

@@ -50,9 +50,11 @@ export function Login() {
         const data = await response.json();
         throw new Error(data.error || "Błąd logowania");
       }
+      const data = await response.json();
 
       setFormMessage("✅ Zalogowano pomyślnie!");
       localStorage.setItem("username", username);
+      localStorage.setItem("user_id", data.user_id);
       // Przekierowanie po udanym logowaniu
       setTimeout(() => navigate("/"), 100);
     } catch (err) {
