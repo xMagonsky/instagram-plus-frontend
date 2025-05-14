@@ -1,0 +1,48 @@
+import { useEffect, useState, type JSX } from "react";
+
+interface Post {
+  id: string;
+  author_id: string;
+  image_url: string;
+  description: string;
+  create_timestamp: string;
+  author_name: string;
+}
+
+interface PostFetcherProps {
+  children: (props: { posts: Post[]; loading: boolean }) => JSX.Element;
+}
+
+export default function PostFetcher({ children }: PostFetcherProps) {
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        const response = await fetch("http://localhost:5069/posts", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch posts");
+        }
+
+        const data: Post[] = await response.json();
+        setPosts(data);
+        setLoading(false);
+      } catch (err) {
+        console.error(err);
+        setLoading(false);
+      }
+    };
+
+    fetchPosts();
+  }, []);
+
+  return children({ posts, loading });
+}
