@@ -29,7 +29,7 @@ export default function Feed() {
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const response = await fetch("http://localhost:5069/post/all", {
+        const response = await fetch("http://localhost:5069/posts", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
