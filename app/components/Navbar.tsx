@@ -2,6 +2,7 @@ import { User, PlusSquare, Compass, Home} from "lucide-react";
 import { useNavigate } from "react-router";
 import { useState } from "react";
 import { AddPost } from "./AddPost";
+import { LogoutButton } from "./LogoutButton";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -14,12 +15,20 @@ export default function Navbar() {
 
   return (
     <div className="flex items-center justify-between px-4 py-3 bg-white shadow">
-      <input
-        type="text"
-        placeholder="Szukaj"
-        className="flex-1 px-4 py-2 border rounded-md max-w-xs"
-      />
-      <div className="flex space-x-4 ml-4">
+      <div className="flex items-center">
+        <h1 
+          className="text-xl font-bold mr-4 cursor-pointer" 
+          onClick={() => navigate("/")}
+        >
+          Instagram+
+        </h1>
+        <input
+          type="text"
+          placeholder="Szukaj"
+          className="px-4 py-2 border rounded-md max-w-xs hidden md:block"
+        />
+      </div>
+      <div className="flex space-x-4 items-center">
         <Home
           className="cursor-pointer hover:text-blue-500"
           onClick={() => navigate("/")}
@@ -39,7 +48,9 @@ export default function Navbar() {
             navigate(`/profile/${username}`);
           }}
         />
+        <LogoutButton variant="icon" />
       </div>
+      
       {/* Modal do dodawania posta */}
       {showAddPost && (
         <AddPost

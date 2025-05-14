@@ -24,7 +24,10 @@ interface PostData {
 
 export function Profile({ username }: { username: string }) {
   // ID użytkownika na sztywno - to jest ID, które na pewno istnieje w bazie
-  const userId = "10"; 
+  const userId = localStorage.getItem("user_id") || "10";
+
+  const currentUsername = localStorage.getItem("username");
+  const isOwnProfile = currentUsername === username;
   
   // stan z danymi uzytkownika
   const [userData, setUserData] = useState<UserData>({
