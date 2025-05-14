@@ -96,14 +96,16 @@ export function Profile({ username }: { username: string }) {
     };
     
     fetchUserProfile();
-  }, [userId]); // Zależność od userId
+  }, [username]);
   
   // Funkcja do pobierania postów użytkownika
   const fetchUserPosts = async () => {
     try {
       console.log("Pobieranie postów użytkownika");
+
+
       // Dostosuj URL zgodnie z Twoim backendem
-      const response = await fetch(`http://localhost:5069/posts`, {
+      const response = await fetch(`http://localhost:5069/posts/user/${username}`, {
         method: 'GET',
         credentials: 'include',
         headers: {
@@ -113,18 +115,29 @@ export function Profile({ username }: { username: string }) {
       
       console.log("Status odpowiedzi postów:", response.status);
       
+
+
+      
       if (!response.ok) {
+        if (response.status === 404) {
+          // Jeśli nie znaleziono postów, po prostu ustawiamy pustą tablicę
+          setPosts([]);
+          setUserData(prev => ({
+            ...prev,
+            postsCount: 0
+          }));
+          return;
+        }
+        
         const errorText = await response.text();
         console.error("Błąd odpowiedzi API postów:", errorText);
         throw new Error('Nie udało się pobrać postów');
       }
       
-      const allPosts = await response.json();
-      console.log("Wszystkie pobrane posty:", allPosts);
+
       
-      // Filtrujemy posty, aby pokazać tylko te, które należą do bieżącego użytkownika
-      const userPosts = allPosts.filter((post: any) => post.author_id == userId);
-      console.log("Posty użytkownika po filtracji:", userPosts);
+      const userPosts = await response.json();
+      console.log("Pobrane posty użytkownika:", userPosts);
       
       // Przekształcamy posty z formatu backendowego na format używany w komponencie
       const formattedPosts = userPosts.map((post: any) => ({
