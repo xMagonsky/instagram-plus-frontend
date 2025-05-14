@@ -1,30 +1,25 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 export function Login() {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
-    {}
-  );
+  const [errors, setErrors] = useState<{ username?: string; password?: string }>({});
   const [formMessage, setFormMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  let navigate = useNavigate();
+  const navigate = useNavigate();
 
   const validate = () => {
-    const newErrors: typeof errors = {};
+    const newErrors: { username?: string; password?: string } = {};
 
-    // if (!email) {
-    //   newErrors.email = "Email jest wymagany";
-    // } else if (!/\S+@\S+\.\S+/.test(email)) {
-    //   newErrors.email = "Nieprawidłowy email";
-    // }
+    if (!username) {
+      newErrors.username = "Nazwa użytkownika jest wymagana";
+    }
 
-    // if (!password) {
-    //   newErrors.password = "Hasło jest wymagane";
-    // } else if (password.length < 8) {
-    //   newErrors.password = "Hasło musi mieć co najmniej 8 znaków";
-    // }
+    if (!password) {
+      newErrors.password = "Hasło jest wymagane";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -33,31 +28,36 @@ export function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormMessage("");
-
+    
     if (!validate()) return;
+    
+    setIsLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5069/login", {
+      const response = await fetch("http://localhost:5069/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          username: email,
+          username: username,
           password: password,
         }),
-        credentials: "include",
+        credentials: "include", // Ważne dla ciasteczek
       });
 
       if (!response.ok) {
-        throw new Error("Nieprawidłowe dane logowania");
+        const data = await response.json();
+        throw new Error(data.error || "Błąd logowania");
       }
 
-      const data = await response.json();
       setFormMessage("✅ Zalogowano pomyślnie!");
-      navigate("/");
+      // Przekierowanie po udanym logowaniu
+      setTimeout(() => navigate("/"), 1000);
     } catch (err) {
-      setFormMessage("🔴 Wystąpił błąd podczas logowania");
+      setFormMessage(`🔴 ${err instanceof Error ? err.message : "Wystąpił błąd podczas logowania"}`);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -71,18 +71,19 @@ export function Login() {
       >
         <div>
           <input
-            type="email"
-            placeholder="E-mail"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            type="text"
+            placeholder="Nazwa użytkownika"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
             className="w-full px-4 py-2 border rounded"
+            disabled={isLoading}
           />
-          {errors.email && (
+          {errors.username && (
             <p className="text-red-600 text-sm mt-1 animate-fade-in flex items-center gap-1">
               <svg className="w-4 h-4 fill-red-600" viewBox="0 0 20 20">
                 <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-2h2v2zm0-4H9V5h2v6z" />
               </svg>
-              {errors.email}
+              {errors.username}
             </p>
           )}
         </div>
@@ -94,6 +95,7 @@ export function Login() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full px-4 py-2 border rounded"
+            disabled={isLoading}
           />
           {errors.password && (
             <p className="text-red-600 text-sm mt-1 animate-fade-in flex items-center gap-1">
@@ -107,9 +109,12 @@ export function Login() {
 
         <button
           type="submit"
-          className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600"
+          className={`w-full ${
+            isLoading ? "bg-blue-300" : "bg-blue-500 hover:bg-blue-600"
+          } text-white py-2 rounded transition-colors`}
+          disabled={isLoading}
         >
-          Zaloguj się
+          {isLoading ? "Logowanie..." : "Zaloguj się"}
         </button>
 
         {formMessage && (
@@ -123,7 +128,14 @@ export function Login() {
         </div>
         <div className="text-sm text-center">
           Nie masz konta?{" "}
-          <a href="#" className="text-blue-500 hover:underline">
+          <a 
+            href="/register" 
+            className="text-blue-500 hover:underline"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/register");
+            }}
+          >
             Zarejestruj się
           </a>
         </div>
