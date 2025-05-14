@@ -8,6 +8,7 @@ interface Post {
   create_timestamp: string;
   author_name: string;
   likes_count: number;
+  already_liked: boolean;
 }
 
 interface PostProps {
@@ -16,13 +17,11 @@ interface PostProps {
 
 export default function Post({ post }: PostProps) {
   const [likesCount, setLikesCount] = useState(post.likes_count);
-  const [isLiked, setIsLiked] = useState(false);
+  const [isLiked, setIsLiked] = useState(post.already_liked);
 
   const handleHeartClick = async () => {
     if (isLiked) {
-      // Unlike the post (already confirmed as liked)
       try {
-        console.log(`Unliking post ${post.id}`);
         const response = await fetch(
           `http://localhost:5069/posts/${post.id}/like`,
           {
@@ -33,21 +32,16 @@ export default function Post({ post }: PostProps) {
         );
         if (!response.ok) {
           const error = await response.json();
-          console.error("Unlike error response:", error);
           throw new Error(error.error || "Nie udało się cofnąć polubienia");
         }
-        setLikesCount(likesCount - 1);
+        setLikesCount((prev) => prev - 1);
         setIsLiked(false);
-        console.log(`Unliked post ${post.id}, new count: ${likesCount - 1}`);
       } catch (err) {
         const error = err as Error;
-        console.error("Unlike catch error:", error.message);
         alert(error.message);
       }
     } else {
-      // Check like status or like the post
       try {
-        console.log(`Checking/liking post ${post.id}`);
         const response = await fetch(
           `http://localhost:5069/posts/${post.id}/like`,
           {
@@ -58,24 +52,13 @@ export default function Post({ post }: PostProps) {
         );
         if (!response.ok) {
           const error = await response.json();
-          if (error.error === "you already liked this post") {
-            setIsLiked(true); // Old or existing like (red heart)
-            console.log(`Post ${post.id} already liked, setting isLiked: true`);
-            return;
-          }
-          console.error("Like error response:", error);
           throw new Error(error.error || "Nie udało się polubić posta");
         }
-        setLikesCount(likesCount + 1);
-        setIsLiked(true); // New like (red heart)
-        console.log(`Liked post ${post.id}, new count: ${likesCount + 1}`);
+        setLikesCount((prev) => prev + 1);
+        setIsLiked(true);
       } catch (err) {
         const error = err as Error;
-        console.error("Like catch error:", error.message);
-        // Suppress alert for "you already liked" to avoid confusion
-        if (error.message !== "you already liked this post") {
-          alert(error.message);
-        }
+        alert(error.message);
       }
     }
   };
@@ -121,7 +104,7 @@ export default function Post({ post }: PostProps) {
                 />
               </svg>
             )}
-            <span>{likesCount} </span>
+            <span>{likesCount}</span>
           </button>
         </div>
       </div>
