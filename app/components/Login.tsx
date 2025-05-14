@@ -52,6 +52,7 @@ export function Login() {
       }
 
       setFormMessage("✅ Zalogowano pomyślnie!");
+      localStorage.setItem("username", username);
       // Przekierowanie po udanym logowaniu
       setTimeout(() => navigate("/"), 100);
     } catch (err) {

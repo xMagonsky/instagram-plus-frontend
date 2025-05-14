@@ -115,8 +115,9 @@ export function Register() {
       }
 
       setFormMessage("✅ Konto zostało utworzone pomyślnie!");
+      localStorage.setItem("username", username);
       // Przekierowanie po udanej rejestracji
-      setTimeout(() => navigate("/"), 1500);
+      setTimeout(() => navigate("/"), 100);
     } catch (err) {
       setFormMessage(`🔴 ${err instanceof Error ? err.message : "Wystąpił błąd podczas rejestracji"}`);
     } finally {
