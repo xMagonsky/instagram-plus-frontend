@@ -7,6 +7,8 @@ interface Post {
   description: string;
   create_timestamp: string;
   author_name: string;
+  likes_count: number;
+  is_liked: boolean;
 }
 
 interface PostFetcherProps {
