@@ -24,7 +24,7 @@ interface PostData {
 
 export function Profile() {
   // ID użytkownika na sztywno - to jest ID, które na pewno istnieje w bazie
-  const userId = "10"; // Dostosuj to ID do tego, które na pewno istnieje w Twojej bazie
+  const userId = "10"; 
   
   // stan z danymi uzytkownika
   const [userData, setUserData] = useState<UserData>({
