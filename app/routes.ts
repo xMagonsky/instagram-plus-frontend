@@ -7,5 +7,4 @@ export default [
     route("explore", "./routes/front-pages/explore.tsx"), 
     route("register", "./routes/front-pages/register.tsx"),
     route("profile", "./routes/front-pages/profile.tsx"), 
-    route("add", "./routes/front-pages/add.tsx"), 
 ] satisfies RouteConfig;

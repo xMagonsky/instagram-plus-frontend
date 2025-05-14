@@ -1,8 +1,7 @@
-
 import { useState, useRef } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
-// definicja typow
+// Define types
 interface PostData {
   id: number;
   image: string;
@@ -21,20 +20,19 @@ export function AddPost({ onPostAdded, onCancel }: AddPostProps) {
   const [description, setDescription] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageSelect = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // tworzenie URL dla podgladu zdjecia
       const imageUrl = URL.createObjectURL(file);
       setPreviewUrl(imageUrl);
       setImage(file);
     }
   };
 
-  //obsluga wyslania formluarza
-  const handleSubmit = (e:  FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
@@ -42,23 +40,65 @@ export function AddPost({ onPostAdded, onCancel }: AddPostProps) {
       setError("Wybierz zdjęcie.");
       return;
     }
-    
-    // tutaj normalnie bylby kod do wyslania zdjecia i opisu na serwer
-    // obiekt symulujacy nowy post
-    const newPost: PostData = {
-      id: Date.now(), // tymczasowy unikalny identyfikator
-      image: previewUrl,
-      description: description,
-      likes: 0,
-      timestamp: new Date()
-    };
-    
-    onPostAdded(newPost);
 
+    try {
+      setIsLoading(true);
+
+      // Create FormData object
+      const formData = new FormData();
+      formData.append("image", image);
+      formData.append("data", JSON.stringify({ description: description }));
+
+      console.log("Attempting to send POST to http://localhost:5069/posts");
+      console.log("FormData includes image:", image.name);
+      console.log(
+        "FormData includes description:",
+        JSON.stringify({ description })
+      );
+
+      const response = await fetch("http://localhost:5069/posts", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+
+      console.log("Response status:", response.status);
+
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error("Backend error response:", errorData);
+        throw new Error(`Błąd serwera: ${response.status} ${errorData}`);
+      }
+
+      const data = await response.json();
+      console.log("Backend response:", data);
+
+      // Cleanup the object URL
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+
+      // Create post object (use image preview or backend-provided URL)
+      const newPost: PostData = data.post || {
+        id: Date.now(),
+        image: data.image_url || previewUrl, // Fallback to previewUrl
+        description,
+        likes: 0,
+        timestamp: new Date(),
+      };
+
+      onPostAdded(newPost);
+    } catch (err) {
+      console.error("Błąd podczas dodawania postu:", err);
+      setError(err instanceof Error ? err.message : "Wystąpił nieznany błąd");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  // Sprawdzenie, czy przycisk powinien być aktywny
-  const isButtonEnabled = image && description.trim();
+  // Check if button should be enabled
+  const isButtonEnabled = image && description.trim() && !isLoading;
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4 font-sans">
       <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-lg">
@@ -86,7 +126,7 @@ export function AddPost({ onPostAdded, onCancel }: AddPostProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Wybór zdjęcia */}
+          {/* Image selection */}
           {!previewUrl ? (
             <div
               className="border border-gray-200 rounded-xl p-8 text-center cursor-pointer bg-gray-50 hover:bg-gray-100 transition"
@@ -156,21 +196,21 @@ export function AddPost({ onPostAdded, onCancel }: AddPostProps) {
             </div>
           )}
 
-          {/* Opis */}
+          {/* Description */}
           <div>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-200 resize-none"
               rows={4}
-              placeholder="Napisz podpis..."
+              placeholder="Co w trawie piszczy..."
             />
           </div>
 
-          {/* Błąd */}
+          {/* Error */}
           {error && <p className="text-red-500 text-sm font-medium">{error}</p>}
 
-          {/* Przyciski akcji */}
+          {/* Action buttons */}
           <div className="flex justify-end gap-3 pt-2">
             <button
               type="submit"
@@ -181,7 +221,7 @@ export function AddPost({ onPostAdded, onCancel }: AddPostProps) {
                   : "bg-gray-300 cursor-not-allowed"
               }`}
             >
-              Udostępnij
+              {isLoading ? "Dodawanie..." : "Udostępnij"}
             </button>
           </div>
         </form>
