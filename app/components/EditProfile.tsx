@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
 // definicja typow
@@ -14,15 +14,25 @@ interface UserData {
 }
 
 interface EditProfileProps {
+  userId: string;
   userData: UserData;
   onSave: (editedUser: UserData) => void;
   onCancel: () => void;
 }
 
-export function EditProfile({ userData, onSave, onCancel }: EditProfileProps) {
+export function EditProfile({ userId, userData, onSave, onCancel }: EditProfileProps) {
   const [editedUser, setEditedUser] = useState<UserData>({...userData});
   const [previewImage, setPreviewImage] = useState<string>(userData.profileImage);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Sprawdzanie, czy mamy prawidłowe ID
+  useEffect(() => {
+    if (!userId) {
+      setError("Brak identyfikatora użytkownika.");
+    }
+  }, [userId]);
 
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -36,16 +46,98 @@ export function EditProfile({ userData, onSave, onCancel }: EditProfileProps) {
     }
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // przekazanie zaktualizowanych danych wraz z plikiem zdjecia do funkcji nadrzednej
-    onSave(editedUser);
+    
+    // Sprawdź, czy mamy ID użytkownika
+    if (!userId) {
+      setError("Brak identyfikatora użytkownika. Nie można zapisać zmian.");
+      return;
+    }
+    
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      // Najpierw aktualizujemy dane profilu
+      // Na podstawie kodu backendu, potrzebujemy name, surname, description, gender
+      const nameParts = editedUser.fullName.split(' ');
+      const profileData = {
+        name: nameParts[0] || '',
+        surname: nameParts.slice(1).join(' ') || '',
+        description: editedUser.bio,
+        gender: 'other' // W modelu mamy wymagane pole gender, ustawiamy domyślną wartość
+      };
+      
+      console.log("Wysyłam dane profilu:", {
+        endpoint: `http://localhost:5069/profile/${userId}`,
+        data: profileData
+      });
+      
+      const response = await fetch(`http://localhost:5069/profile/${userId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(profileData),
+        credentials: 'include' // Dla ciasteczek autoryzacyjnych
+      });
+      
+      console.log("Status odpowiedzi aktualizacji profilu:", response.status);
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Wystąpił błąd podczas aktualizacji profilu');
+      }
+      
+      // Jeśli mamy nowe zdjęcie profilowe, wysyłamy je
+      if (editedUser.profileImageFile) {
+        const formData = new FormData();
+        formData.append('image', editedUser.profileImageFile);
+        
+        console.log("Wysyłam zdjęcie profilowe:", {
+          endpoint: `http://localhost:5069/profile/image/${userId}`,
+          file: editedUser.profileImageFile.name
+        });
+        
+        const imageResponse = await fetch(`http://localhost:5069/profile/image/${userId}`, {
+          method: 'PATCH',
+          body: formData,
+          credentials: 'include'
+        });
+        
+        console.log("Status odpowiedzi aktualizacji zdjęcia:", imageResponse.status);
+        
+        if (!imageResponse.ok) {
+          const imageErrorData = await imageResponse.json();
+          throw new Error(imageErrorData.error || 'Wystąpił błąd podczas aktualizacji zdjęcia');
+        }
+        
+        const imageData = await imageResponse.json();
+        editedUser.profileImage = `http://localhost:5069${imageData.image_url}`;
+      }
+      
+      // Aktualizacja interfejsu po udanym zapisie
+      onSave(editedUser);
+      
+    } catch (err) {
+      console.error("Błąd podczas zapisywania danych:", err);
+      setError(err instanceof Error ? err.message : 'Wystąpił nieoczekiwany błąd');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg p-6 w-full max-w-md">
         <h2 className="text-xl font-semibold mb-4">Edytuj profil</h2>
+        
+        {error && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            {error}
+          </div>
+        )}
         
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* zdjecie profilowe */}
@@ -61,6 +153,7 @@ export function EditProfile({ userData, onSave, onCancel }: EditProfileProps) {
               type="button"
               onClick={() => fileInputRef.current?.click()} 
               className="text-blue-500 text-sm font-medium"
+              disabled={isLoading}
             >
               Zmień zdjęcie profilowe
             </button>
@@ -70,6 +163,7 @@ export function EditProfile({ userData, onSave, onCancel }: EditProfileProps) {
               onChange={handleImageChange}
               accept="image/*"
               className="hidden"
+              disabled={isLoading}
             />
           </div>
 
@@ -81,6 +175,7 @@ export function EditProfile({ userData, onSave, onCancel }: EditProfileProps) {
               value={editedUser.username}
               onChange={(e) => setEditedUser({...editedUser, username: e.target.value})}
               className="w-full px-3 py-2 border rounded"
+              disabled={true} // Zwykle nazwy użytkownika nie są zmieniane
             />
           </div>
 
@@ -91,6 +186,7 @@ export function EditProfile({ userData, onSave, onCancel }: EditProfileProps) {
               value={editedUser.fullName}
               onChange={(e) => setEditedUser({...editedUser, fullName: e.target.value})}
               className="w-full px-3 py-2 border rounded"
+              disabled={isLoading}
             />
           </div>
 
@@ -101,6 +197,7 @@ export function EditProfile({ userData, onSave, onCancel }: EditProfileProps) {
               onChange={(e) => setEditedUser({...editedUser, bio: e.target.value})}
               className="w-full px-3 py-2 border rounded"
               rows={3}
+              disabled={isLoading}
             />
           </div>
 
@@ -110,14 +207,16 @@ export function EditProfile({ userData, onSave, onCancel }: EditProfileProps) {
               type="button" 
               onClick={onCancel}
               className="px-4 py-2 border rounded text-sm"
+              disabled={isLoading}
             >
               Anuluj
             </button>
             <button 
               type="submit" 
-              className="px-4 py-2 bg-blue-500 text-white rounded text-sm"
+              className={`px-4 py-2 bg-blue-500 text-white rounded text-sm ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
+              disabled={isLoading}
             >
-              Zapisz
+              {isLoading ? 'Zapisywanie...' : 'Zapisz'}
             </button>
           </div>
         </form>

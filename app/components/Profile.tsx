@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { EditProfile } from "./EditProfile";
 import { AddPost } from "./AddPost";
 
@@ -23,16 +23,22 @@ interface PostData {
 }
 
 export function Profile() {
+  // ID użytkownika na sztywno - to jest ID, które na pewno istnieje w bazie
+  const userId = "10"; // Dostosuj to ID do tego, które na pewno istnieje w Twojej bazie
+  
   // stan z danymi uzytkownika
   const [userData, setUserData] = useState<UserData>({
-    username: "user123",
-    fullName: "Jakub Hapek",
-    bio: "Pasjonat sportu i podróży.",
+    username: "",
+    fullName: "",
+    bio: "",
     postsCount: 0,
-    followers: 843,
-    following: 562,
+    followers: 0,
+    following: 0,
     profileImage: "/api/placeholder/150/150" // placeholder dla zdjecia
   });
+  
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   // stan z postami uzytkownika (poczatkowo pusta tablica)
   const [posts, setPosts] = useState<PostData[]>([]);
@@ -41,19 +47,114 @@ export function Profile() {
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [showAddPost, setShowAddPost] = useState(false);
 
+  // Pobieranie profilu użytkownika
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        setIsLoading(true);
+        console.log("Pobieranie profilu użytkownika z ID:", userId);
+        
+        // Ważne: upewnij się, że ten endpoint jest poprawny zgodnie z backendem
+        // Na podstawie błędu 404, wygląda na to, że URL mógł się zmienić
+        const response = await fetch(`http://localhost:5069/profile/${userId}`, {
+          method: 'GET',
+          credentials: 'include',
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+        
+        console.log("Status odpowiedzi:", response.status);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error("Błąd odpowiedzi API:", errorText);
+          throw new Error(`Nie udało się pobrać profilu użytkownika: ${response.status} ${response.statusText}`);
+        }
+        
+        const profileData = await response.json();
+        console.log("Pobrane dane profilu:", profileData);
+        
+        // Przekształcamy dane z formatu backendowego na format używany w komponencie
+        setUserData({
+          username: profileData.username || "",
+          fullName: `${profileData.name || ""} ${profileData.surname || ""}`.trim(),
+          bio: profileData.description || "",
+          postsCount: 0, // To będzie później zaktualizowane po pobraniu postów
+          followers: profileData.followers_count || 0,
+          following: profileData.following_count || 0,
+          profileImage: profileData.profile_image_url ? `http://localhost:5069${profileData.profile_image_url}` : "/api/placeholder/150/150"
+        });
+        
+        // Pobieranie postów użytkownika
+        fetchUserPosts();
+      } catch (err) {
+        console.error('Błąd podczas pobierania profilu:', err);
+        setError(err instanceof Error ? err.message : 'Wystąpił nieoczekiwany błąd');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchUserProfile();
+  }, [userId]); // Zależność od userId
+  
+  // Funkcja do pobierania postów użytkownika
+  const fetchUserPosts = async () => {
+    try {
+      console.log("Pobieranie postów użytkownika");
+      // Dostosuj URL zgodnie z Twoim backendem
+      const response = await fetch(`http://localhost:5069/posts`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+          'Accept': 'application/json'
+        }
+      });
+      
+      console.log("Status odpowiedzi postów:", response.status);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Błąd odpowiedzi API postów:", errorText);
+        throw new Error('Nie udało się pobrać postów');
+      }
+      
+      const allPosts = await response.json();
+      console.log("Wszystkie pobrane posty:", allPosts);
+      
+      // Filtrujemy posty, aby pokazać tylko te, które należą do bieżącego użytkownika
+      const userPosts = allPosts.filter((post: any) => post.author_id == userId);
+      console.log("Posty użytkownika po filtracji:", userPosts);
+      
+      // Przekształcamy posty z formatu backendowego na format używany w komponencie
+      const formattedPosts = userPosts.map((post: any) => ({
+        id: post.id,
+        image: post.image_url ? `http://localhost:5069${post.image_url}` : "/api/placeholder/300/300",
+        description: post.description || "",
+        likes: post.likes_count || 0,
+        timestamp: post.creation_timestamp ? new Date(post.creation_timestamp) : undefined
+      }));
+      
+      setPosts(formattedPosts);
+      
+      // Aktualizujemy licznik postów
+      setUserData(prev => ({
+        ...prev,
+        postsCount: formattedPosts.length
+      }));
+    } catch (err) {
+      console.error('Błąd podczas pobierania postów:', err);
+    }
+  };
+
   // obsluga zapisywania zmian w profilu
   const handleProfileSave = (editedUser: UserData) => {
-    // jesli mamy plik zdjecia tworzymy URL
-    if (editedUser.profileImageFile) {
-      const imageUrl = URL.createObjectURL(editedUser.profileImageFile);
-      setUserData({
-        ...editedUser,
-        profileImage: imageUrl
-      });
-    } else {
-      setUserData(editedUser);
-    }
+    setUserData(editedUser);
     setShowEditProfile(false);
+    
+    // Odświeżamy dane po zapisie, aby mieć pewność, że wszystko jest aktualne
+    fetchUserPosts();
   };
 
   // obsluga dodawania nowego posta
@@ -65,6 +166,25 @@ export function Profile() {
     }));
     setShowAddPost(false);
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-4xl mx-auto p-4 mt-10 text-center">
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          <p className="font-bold">Błąd</p>
+          <p>{error}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto p-4">
@@ -158,6 +278,7 @@ export function Profile() {
       {/* modal do edycji profilu */}
       {showEditProfile && (
         <EditProfile 
+          userId={userId} 
           userData={userData} 
           onSave={handleProfileSave} 
           onCancel={() => setShowEditProfile(false)} 
