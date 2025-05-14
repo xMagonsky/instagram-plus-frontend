@@ -23,11 +23,24 @@ interface PostData {
 }
 
 export function Profile({ username }: { username: string }) {
-  // ID użytkownika na sztywno - to jest ID, które na pewno istnieje w bazie
-  const userId = localStorage.getItem("user_id") || "10";
 
-  const currentUsername = localStorage.getItem("username");
-  const isOwnProfile = currentUsername === username;
+  const [userId, setUserId] = useState<string | null>(null);
+  const [currentUsername, setCurrentUsername] = useState<string | null>(null);
+  const [isOwnProfile, setIsOwnProfile] = useState<boolean>(false);
+
+    // Pobieranie danych z localStorage w useEffect
+  useEffect(() => {
+    // localStorage jest dostępne tylko po stronie klienta
+    setUserId(localStorage.getItem("user_id"));
+    setCurrentUsername(localStorage.getItem("username"));
+  }, []);
+
+    // Sprawdzenie czy profil należy do zalogowanego użytkownika
+  useEffect(() => {
+    if (currentUsername && username) {
+      setIsOwnProfile(currentUsername === username);
+    }
+  }, [currentUsername, username]);
   
   // stan z danymi uzytkownika
   const [userData, setUserData] = useState<UserData>({
@@ -218,12 +231,14 @@ export function Profile({ username }: { username: string }) {
         <div className="flex-1">
           <div className="flex flex-col md:flex-row md:items-center mb-4 gap-3">
             <h1 className="text-xl font-semibold">{userData.username}</h1>
-            <button 
-              onClick={() => setShowEditProfile(true)}
-              className="px-4 py-1 bg-blue-500 text-white rounded font-medium text-sm"
-            >
-              Edytuj profil
-            </button>
+              {isOwnProfile && (
+                <button 
+                  onClick={() => setShowEditProfile(true)}
+                  className="px-4 py-1 bg-blue-500 text-white rounded font-medium text-sm"
+                >
+                  Edytuj profil
+                </button>
+              )}
           </div>
           
           {/* statystyki */}
@@ -248,17 +263,19 @@ export function Profile({ username }: { username: string }) {
       </div>
       
       {/* przycisk do dodawania posta */}
-      <div className="flex justify-center mb-6">
-        <button 
-          onClick={() => setShowAddPost(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-          </svg>
-          Dodaj nowy post
-        </button>
-      </div>
+      {isOwnProfile && (
+        <div className="flex justify-center mb-6">
+          <button 
+            onClick={() => setShowAddPost(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            Dodaj nowy post
+          </button>
+        </div>
+      )}
       
       {/* sekcja z postami */}
       <div className="border-t pt-6">
@@ -293,7 +310,7 @@ export function Profile({ username }: { username: string }) {
       {/* modal do edycji profilu */}
       {showEditProfile && (
         <EditProfile 
-          userId={userId} 
+          userId={userId || ""} 
           userData={userData} 
           onSave={handleProfileSave} 
           onCancel={() => setShowEditProfile(false)} 

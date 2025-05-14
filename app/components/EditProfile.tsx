@@ -27,12 +27,15 @@ export function EditProfile({ userId, userData, onSave, onCancel }: EditProfileP
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Sprawdzanie, czy mamy prawidłowe ID
-  useEffect(() => {
-    if (!userId) {
-      setError("Brak identyfikatora użytkownika.");
-    }
-  }, [userId]);
+// Sprawdzanie, czy mamy prawidłowe ID - przenosimy do useEffect
+useEffect(() => {
+  if (!userId) {
+    setError("Brak identyfikatora użytkownika.");
+  } else {
+    // Czyścimy błąd, jeśli ID zostało dostarczone
+    setError(null);
+  }
+}, [userId]);
 
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
