@@ -9,6 +9,7 @@ interface Post {
   author_name: string;
   likes_count: number;
   is_liked: boolean;
+  already_liked: boolean;
 }
 
 interface PostFetcherProps {
