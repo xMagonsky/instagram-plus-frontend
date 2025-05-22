@@ -99,11 +99,11 @@ useEffect(() => {
         formData.append('image', editedUser.profileImageFile);
         
         console.log("Wysyłam zdjęcie profilowe:", {
-          endpoint: `http://localhost:5069/profile/image/${userId}`,
+          endpoint: `http://localhost:5069/profile/${userId}/image`,
           file: editedUser.profileImageFile.name
         });
         
-        const imageResponse = await fetch(`http://localhost:5069/profile/image/${userId}`, {
+        const imageResponse = await fetch(`http://localhost:5069/profile/${userId}/image`, {
           method: 'PATCH',
           body: formData,
           credentials: 'include'
