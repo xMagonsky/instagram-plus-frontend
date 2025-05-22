@@ -6,8 +6,8 @@ interface PostData {
   id: number;
   image: string;
   description: string;
-  //likes: number;
-  //timestamp: Date;
+  likes: number;
+  timestamp: Date;
 }
 
 interface AddPostProps {
@@ -83,8 +83,8 @@ export function AddPost({ onPostAdded, onCancel }: AddPostProps) {
         id: Date.now(),
         image: data.image_url || previewUrl, // Fallback to previewUrl
         description,
-        //likes: 0,
-        //timestamp: new Date(),
+        likes: 0,
+        timestamp: new Date(),
       };
 
       onPostAdded(newPost);
