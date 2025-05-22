@@ -2,7 +2,8 @@ import { useEffect, useState, type JSX } from "react";
 
 interface Post {
   id: string;
-  author_id: string;
+  author_username: string;
+  author_surname: string;
   image_url: string;
   description: string;
   create_timestamp: string;

@@ -71,7 +71,7 @@ export function Profile({ username }: { username: string }) {
         
         // Ważne: upewnij się, że ten endpoint jest poprawny zgodnie z backendem
         // Na podstawie błędu 404, wygląda na to, że URL mógł się zmienić
-        const response = await fetch(`http://localhost:5069/profile/${username}`, {
+        const response = await fetch(`http://localhost:5069/profile/name/${username}`, {
           method: 'GET',
           credentials: 'include',
           headers: {

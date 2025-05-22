@@ -2,13 +2,15 @@ import { useState } from "react";
 
 interface Post {
   id: string;
-  author_id: string;
+  author_username: string;
+  author_surname: string;
   image_url: string;
   description: string;
   create_timestamp: string;
   author_name: string;
   likes_count: number;
   already_liked: boolean;
+  author_profile_image_url: string;
 }
 
 interface PostProps {
@@ -65,6 +67,19 @@ export default function Post({ post }: PostProps) {
 
   return (
     <div className="w-full max-w-[414px] bg-white rounded-xl shadow-sm overflow-hidden">
+      {/* Add profile picture and username */}
+      <div className="flex items-center p-4">
+        <img
+          src={
+            post.author_profile_image_url
+              ? `http://localhost${post.author_profile_image_url}`
+              : "https://via.placeholder.com/32" // Fallback image if profile picture is missing
+          }
+          alt={`${post.author_username}'s profile`}
+          className="w-8 h-8 rounded-full object-cover mr-2"
+        />
+        <span className="font-semibold text-sm">{post.author_username}</span>
+      </div>
       <img
         src={`http://localhost${post.image_url}`}
         alt="Post"
