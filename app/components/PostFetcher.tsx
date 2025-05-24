@@ -1,6 +1,7 @@
 import { useEffect, useState, type JSX } from "react";
 
 interface Post {
+  author_profile_image_url: string;
   id: string;
   author_username: string;
   author_surname: string;
