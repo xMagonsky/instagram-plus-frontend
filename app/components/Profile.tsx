@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { EditProfile } from "./EditProfile";
 import { AddPost } from "./AddPost";
+import { PostModal } from "./PostModal";
 
 // definicja typow
 interface UserData {
@@ -14,12 +15,13 @@ interface UserData {
   profileImageFile?: File;
 }
 
-interface PostData {
+export interface PostData {
   id: number;
   image: string;
   description: string;
   likes: number;
   timestamp?: Date;
+  already_liked?: boolean;
 }
 
 export function Profile({ username }: { username: string }) {
@@ -27,6 +29,7 @@ export function Profile({ username }: { username: string }) {
   const [currentUsername, setCurrentUsername] = useState<string | null>(null);
   const [isOwnProfile, setIsOwnProfile] = useState<boolean>(false);
   const [isFollowing, setIsFollowing] = useState<boolean>(false);
+  const [selectedPost, setSelectedPost] = useState<PostData | null>(null);
 
   // Pobieranie danych z localStorage w useEffect
   useEffect(() => {
@@ -149,6 +152,7 @@ export function Profile({ username }: { username: string }) {
         timestamp: post.creation_timestamp
           ? new Date(post.creation_timestamp)
           : undefined,
+        already_liked: post.already_liked || false,
       }));
 
       setPosts(formattedPosts);
@@ -237,6 +241,24 @@ export function Profile({ username }: { username: string }) {
       postsCount: prev.postsCount + 1,
     }));
     setShowAddPost(false);
+  };
+
+  // obsluga aktualizacji posta
+  const handlePostUpdated = (updatedPost: PostData) => {
+    setPosts((prev) =>
+      prev.map((p) => (p.id === updatedPost.id ? updatedPost : p))
+    );
+    setSelectedPost(updatedPost);
+  };
+
+  // obsluga usuwania posta
+  const handlePostDeleted = (postId: number) => {
+    setPosts((prev) => prev.filter((p) => p.id !== postId));
+    setUserData((prev) => ({
+      ...prev,
+      postsCount: prev.postsCount - 1,
+    }));
+    setSelectedPost(null);
   };
 
   if (isLoading) {
@@ -360,14 +382,15 @@ export function Profile({ username }: { username: string }) {
             {posts.map((post) => (
               <div
                 key={post.id}
-                className="aspect-square bg-gray-200 relative group"
+                className="aspect-square bg-gray-200 relative group cursor-pointer"
+                onClick={() => setSelectedPost(post)}
               >
                 <img
                   src={post.image}
                   alt={`Post ${post.id}`}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black bg-opacity-30 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
+                <div className="absolute inset-0 bg-black bg-opacity-30 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity pointer-events-none">
                   <span className="flex items-center mx-2">
                     <svg
                       className="w-5 h-5 mr-1"
@@ -400,6 +423,17 @@ export function Profile({ username }: { username: string }) {
         <AddPost
           onPostAdded={handlePostAdded}
           onCancel={() => setShowAddPost(false)}
+        />
+      )}
+
+      {/* modal do wyświetlania szczegółów posta */}
+      {selectedPost && (
+        <PostModal
+          post={selectedPost}
+          isOwnPost={isOwnProfile}
+          onClose={() => setSelectedPost(null)}
+          onPostUpdated={handlePostUpdated}
+          onPostDeleted={handlePostDeleted}
         />
       )}
     </div>
