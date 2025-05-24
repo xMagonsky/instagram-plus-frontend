@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NavLink } from "react-router";
 
 interface Post {
   id: string;
@@ -67,19 +68,22 @@ export default function Post({ post }: PostProps) {
 
   return (
     <div className="w-full max-w-[414px] bg-white rounded-xl shadow-sm overflow-hidden">
-      {/* Add profile picture and username */}
-      <div className="flex items-center p-4">
+      {/* Profile picture and username as a single clickable area */}
+      <NavLink
+        to={`/profile/${post.author_username}`}
+        className="flex items-center p-4 hover:bg-gray-100 transition-colors"
+      >
         <img
           src={
             post.author_profile_image_url
               ? `http://localhost${post.author_profile_image_url}`
-              : "https://via.placeholder.com/32" // Fallback image if profile picture is missing
+              : "https://via.placeholder.com/32"
           }
           alt={`${post.author_username}'s profile`}
           className="w-8 h-8 rounded-full object-cover mr-2"
         />
         <span className="font-semibold text-sm">{post.author_username}</span>
-      </div>
+      </NavLink>
       <img
         src={`http://localhost${post.image_url}`}
         alt="Post"
