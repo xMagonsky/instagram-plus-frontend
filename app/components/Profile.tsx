@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { EditProfile } from "./EditProfile";
 import { AddPost } from "./AddPost";
 import { PostModal } from "./PostModal";
+import { UserListModal } from "./UserListModal";
 
 // definicja typow
 interface UserData {
@@ -13,6 +14,13 @@ interface UserData {
   following: number;
   profileImage: string;
   profileImageFile?: File;
+}
+
+interface User {
+  username: string;
+  name: string;
+  surname: string;
+  profile_image_url: string;
 }
 
 export interface PostData {
@@ -30,6 +38,10 @@ export function Profile({ username }: { username: string }) {
   const [isOwnProfile, setIsOwnProfile] = useState<boolean>(false);
   const [isFollowing, setIsFollowing] = useState<boolean>(false);
   const [selectedPost, setSelectedPost] = useState<PostData | null>(null);
+  const [showFollowersModal, setShowFollowersModal] = useState(false);
+  const [showFollowingModal, setShowFollowingModal] = useState(false);
+  const [followersList, setFollowersList] = useState<User[]>([]);
+  const [followingList, setFollowingList] = useState<User[]>([]);
 
   // Pobieranie danych z localStorage w useEffect
   useEffect(() => {
@@ -165,6 +177,62 @@ export function Profile({ username }: { username: string }) {
     }
   };
 
+  // Funkcja do pobierania listy obserwujących
+  const fetchFollowers = async () => {
+    try {
+      const response = await fetch(
+        `http://localhost:5069/profile/name/${username}/followers`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Nie udało się pobrać listy obserwujących");
+      }
+
+      const followers = await response.json();
+      setFollowersList(followers);
+      setShowFollowersModal(true);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Wystąpił nieoczekiwany błąd"
+      );
+    }
+  };
+
+  // Funkcja do pobierania listy obserwowanych
+  const fetchFollowing = async () => {
+    try {
+      const response = await fetch(
+        `http://localhost:5069/profile/name/${username}/following`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Nie udało się pobrać listy obserwowanych");
+      }
+
+      const following = await response.json();
+      setFollowingList(following);
+      setShowFollowingModal(true);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Wystąpił nieoczekiwany błąd"
+      );
+    }
+  };
+
   // Obsługa kliknięcia w przycisk obserwuj/przestań obserwować
   const handleFollowToggle = async () => {
     try {
@@ -184,7 +252,7 @@ export function Profile({ username }: { username: string }) {
         const errorText = await response.text();
         throw new Error(
           `Nie udało się ${
-            isFollowing ? "przestać obserwować" : "obserwować"
+            isFollowing ? "przestań obserwować" : "obserwować"
           } użytkownika: ${errorText}`
         );
       }
@@ -325,11 +393,17 @@ export function Profile({ username }: { username: string }) {
             <div>
               <span className="font-semibold">{userData.postsCount}</span> Posty
             </div>
-            <div>
+            <div
+              className="cursor-pointer hover:underline"
+              onClick={fetchFollowers}
+            >
               <span className="font-semibold">{userData.followers}</span>{" "}
               Obserwujących
             </div>
-            <div>
+            <div
+              className="cursor-pointer hover:underline"
+              onClick={fetchFollowing}
+            >
               <span className="font-semibold">{userData.following}</span>{" "}
               Obserwowani
             </div>
@@ -436,6 +510,20 @@ export function Profile({ username }: { username: string }) {
           onPostDeleted={handlePostDeleted}
         />
       )}
+
+      {/* modale dla obserwujących i obserwowanych */}
+      <UserListModal
+        isOpen={showFollowersModal}
+        onClose={() => setShowFollowersModal(false)}
+        users={followersList}
+        title="Obserwujący"
+      />
+      <UserListModal
+        isOpen={showFollowingModal}
+        onClose={() => setShowFollowingModal(false)}
+        users={followingList}
+        title="Obserwowani"
+      />
     </div>
   );
 }
