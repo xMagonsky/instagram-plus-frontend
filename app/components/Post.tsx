@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { NavLink } from "react-router";
 
 interface Post {
   id: string;
@@ -12,6 +11,7 @@ interface Post {
   likes_count: number;
   already_liked: boolean;
   author_profile_image_url: string;
+  comments_count: number;
 }
 
 interface PostProps {
@@ -68,11 +68,8 @@ export default function Post({ post }: PostProps) {
 
   return (
     <div className="w-full max-w-[414px] bg-white rounded-xl shadow-sm overflow-hidden">
-      {/* Profile picture and username as a single clickable area */}
-      <NavLink
-        to={`/profile/${post.author_username}`}
-        className="flex items-center p-4 hover:bg-gray-100 transition-colors"
-      >
+      {/* Add profile picture and username */}
+      <div className="flex items-center p-4">
         <img
           src={
             post.author_profile_image_url
@@ -83,7 +80,7 @@ export default function Post({ post }: PostProps) {
           className="w-8 h-8 rounded-full object-cover mr-2"
         />
         <span className="font-semibold text-sm">{post.author_username}</span>
-      </NavLink>
+      </div>
       <img
         src={`http://localhost${post.image_url}`}
         alt="Post"
@@ -95,7 +92,7 @@ export default function Post({ post }: PostProps) {
         <p className="text-gray-400 text-xs mt-2">
           {new Date(post.create_timestamp).toLocaleDateString()}
         </p>
-        <div className="flex items-center mt-2">
+        <div className="flex items-center mt-2 space-x-4">
           <button
             onClick={handleHeartClick}
             className="flex items-center space-x-1 text-gray-600 hover:text-red-500"
@@ -125,6 +122,22 @@ export default function Post({ post }: PostProps) {
             )}
             <span>{likesCount}</span>
           </button>
+          <div className="flex items-center space-x-1 text-gray-600">
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth="2"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+              />
+            </svg>
+            <span>{post.comments_count}</span>
+          </div>
         </div>
       </div>
     </div>

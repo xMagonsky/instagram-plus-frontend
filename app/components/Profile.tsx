@@ -30,6 +30,7 @@ export interface PostData {
   likes: number;
   timestamp?: Date;
   already_liked?: boolean;
+  comments_count?: number;
 }
 
 export function Profile({ username }: { username: string }) {
