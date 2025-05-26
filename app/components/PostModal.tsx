@@ -86,7 +86,7 @@ export function PostModal({
 
       onPostDeleted(post.id);
       setShowDeleteConfirm(false);
-      onClose(); // Close modal after deletion
+      onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Wystąpił błąd");
     } finally {
@@ -95,7 +95,7 @@ export function PostModal({
   };
 
   const cancelDelete = () => {
-    setShowDeleteConfirm(false); // Hide confirmation modal
+    setShowDeleteConfirm(false);
   };
 
   const handleLikeToggle = async () => {
@@ -213,7 +213,7 @@ export function PostModal({
               <p className="text-gray-600 text-sm mb-4">
                 {description || "Brak opisu"}
               </p>
-              <div className="flex items-center mb-4">
+              <div className="flex items-center mb-4 space-x-4">
                 <button
                   onClick={handleLikeToggle}
                   className={`flex items-center space-x-1 text-gray-600 hover:text-red-500 ${
@@ -246,6 +246,22 @@ export function PostModal({
                   )}
                   <span>{likesCount}</span>
                 </button>
+                <div className="flex items-center space-x-1 text-gray-600">
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth="2"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                    />
+                  </svg>
+                  <span>{post.comments_count || 0}</span>
+                </div>
               </div>
               {isOwnPost && (
                 <div className="flex justify-end gap-3">
