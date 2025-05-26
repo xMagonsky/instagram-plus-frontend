@@ -1,5 +1,24 @@
-import { useState } from "react";
-import type { PostData } from "./Profile";
+import { useState, useEffect } from "react";
+
+interface Comment {
+  id: number;
+  post_id: number;
+  author_id: number;
+  author_username: string;
+  author_profile_image_url: string;
+  content: string;
+  creation_timestamp: string;
+}
+
+interface PostData {
+  id: number;
+  image: string;
+  description: string;
+  likes: number;
+  timestamp?: Date;
+  already_liked?: boolean;
+  comments_count?: number;
+}
 
 interface PostModalProps {
   post: PostData;
@@ -25,6 +44,44 @@ export function PostModal({
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [newComment, setNewComment] = useState("");
+  const [isAddCommentLoading, setIsAddCommentLoading] = useState(false);
+  const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
+  const [editingCommentContent, setEditingCommentContent] = useState("");
+  const [isEditCommentLoading, setIsEditCommentLoading] = useState(false);
+  const [isDeleteCommentLoading, setIsDeleteCommentLoading] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  // Fetch current user ID
+  useEffect(() => {
+    setCurrentUserId(localStorage.getItem("user_id"));
+  }, []);
+
+  // Fetch comments when modal opens
+  useEffect(() => {
+    const fetchComments = async () => {
+      try {
+        const response = await fetch(
+          `http://localhost:5069/posts/${post.id}/comments`,
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+          }
+        );
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Nie udało się pobrać komentarzy");
+        }
+        const commentsData = await response.json();
+        setComments(commentsData);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Wystąpił błąd");
+      }
+    };
+    fetchComments();
+  }, [post.id]);
 
   const handleSaveEdit = async () => {
     if (!description.trim()) {
@@ -137,6 +194,134 @@ export function PostModal({
     }
   };
 
+  const handleAddComment = async () => {
+    if (!newComment.trim()) {
+      setError("Komentarz nie może być pusty");
+      return;
+    }
+
+    setIsAddCommentLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch(
+        `http://localhost:5069/posts/${post.id}/comments`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ content: newComment }),
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Nie udało się dodać komentarza");
+      }
+
+      // Fetch updated comments
+      const commentsResponse = await fetch(
+        `http://localhost:5069/posts/${post.id}/comments`,
+        {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        }
+      );
+      if (!commentsResponse.ok) {
+        throw new Error("Nie udało się pobrać zaktualizowanych komentarzy");
+      }
+      const updatedComments = await commentsResponse.json();
+      setComments(updatedComments);
+      setNewComment("");
+      onPostUpdated({
+        ...post,
+        comments_count: (post.comments_count || 0) + 1,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Wystąpił błąd");
+    } finally {
+      setIsAddCommentLoading(false);
+    }
+  };
+
+  const handleEditComment = (comment: Comment) => {
+    setEditingCommentId(comment.id);
+    setEditingCommentContent(comment.content);
+  };
+
+  const handleSaveCommentEdit = async (commentId: number) => {
+    if (!editingCommentContent.trim()) {
+      setError("Komentarz nie może być pusty");
+      return;
+    }
+
+    setIsEditCommentLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch(
+        `http://localhost:5069/posts/${post.id}/comments/${commentId}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ content: editingCommentContent }),
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(
+          errorData.error || "Nie udało się zaktualizować komentarza"
+        );
+      }
+
+      setComments((prev) =>
+        prev.map((c) =>
+          c.id === commentId ? { ...c, content: editingCommentContent } : c
+        )
+      );
+      setEditingCommentId(null);
+      setEditingCommentContent("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Wystąpił błąd");
+    } finally {
+      setIsEditCommentLoading(false);
+    }
+  };
+
+  const handleDeleteComment = async (commentId: number) => {
+    setIsDeleteCommentLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch(
+        `http://localhost:5069/posts/${post.id}/comments/${commentId}`,
+        {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Nie udało się usunąć komentarza");
+      }
+
+      setComments((prev) => prev.filter((c) => c.id !== commentId));
+      onPostUpdated({
+        ...post,
+        comments_count: (post.comments_count || 0) - 1,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Wystąpił błąd");
+    } finally {
+      setIsDeleteCommentLoading(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4 font-sans">
       <div className="bg-white rounded-2xl p-6 w-full max-w-2xl flex flex-col md:flex-row gap-4">
@@ -159,7 +344,13 @@ export function PostModal({
               type="button"
               onClick={onClose}
               className="text-gray-500 hover:text-gray-700"
-              disabled={isEditLoading || isDeleteLoading}
+              disabled={
+                isEditLoading ||
+                isDeleteLoading ||
+                isAddCommentLoading ||
+                isEditCommentLoading ||
+                isDeleteCommentLoading
+              }
             >
               <svg
                 className="w-6 h-6"
@@ -209,7 +400,7 @@ export function PostModal({
               </div>
             </div>
           ) : (
-            <div className="flex-1">
+            <div className="flex-1 overflow-y-auto">
               <p className="text-gray-600 text-sm mb-4">
                 {description || "Brak opisu"}
               </p>
@@ -264,7 +455,7 @@ export function PostModal({
                 </div>
               </div>
               {isOwnPost && (
-                <div className="flex justify-end gap-3">
+                <div className="flex justify-end gap-3 mb-4">
                   <button
                     onClick={() => setIsEditing(true)}
                     className="px-4 py-2 bg-blue-500 text-white rounded text-sm"
@@ -283,6 +474,133 @@ export function PostModal({
                   </button>
                 </div>
               )}
+              {/* Comments Section */}
+              <div className="border-t pt-4">
+                <h3 className="text-sm font-semibold mb-2">Komentarze</h3>
+                <div className="max-h-40 overflow-y-auto mb-4">
+                  {comments.length === 0 ? (
+                    <p className="text-gray-500 text-sm">
+                      Brak komentarzy. Dodaj pierwszy!
+                    </p>
+                  ) : (
+                    comments.map((comment) => (
+                      <div
+                        key={comment.id}
+                        className="flex items-start gap-2 mb-3"
+                      >
+                        <img
+                          src={
+                            comment.author_profile_image_url
+                              ? `http://localhost${comment.author_profile_image_url}`
+                              : "https://via.placeholder.com/32"
+                          }
+                          alt={`${comment.author_username}'s profile`}
+                          className="w-8 h-8 rounded-full object-cover"
+                        />
+                        <div className="flex-1">
+                          {editingCommentId === comment.id ? (
+                            <div>
+                              <textarea
+                                value={editingCommentContent}
+                                onChange={(e) =>
+                                  setEditingCommentContent(e.target.value)
+                                }
+                                className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-200 resize-none"
+                                rows={2}
+                                placeholder="Edytuj komentarz..."
+                                disabled={isEditCommentLoading}
+                              />
+                              <div className="flex justify-end gap-2 mt-1">
+                                <button
+                                  onClick={() => setEditingCommentId(null)}
+                                  className="text-sm text-gray-500 hover:text-gray-700"
+                                  disabled={isEditCommentLoading}
+                                >
+                                  Anuluj
+                                </button>
+                                <button
+                                  onClick={() =>
+                                    handleSaveCommentEdit(comment.id)
+                                  }
+                                  className={`text-sm text-blue-500 hover:text-blue-700 ${
+                                    isEditCommentLoading
+                                      ? "opacity-70 cursor-not-allowed"
+                                      : ""
+                                  }`}
+                                  disabled={isEditCommentLoading}
+                                >
+                                  Zapisz
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div>
+                              <p className="text-sm">
+                                <span className="font-semibold">
+                                  {comment.author_username}
+                                </span>{" "}
+                                {comment.content}
+                              </p>
+                              <p className="text-xs text-gray-400">
+                                {new Date(
+                                  comment.creation_timestamp
+                                ).toLocaleDateString()}
+                              </p>
+                              {currentUserId &&
+                                comment.author_id.toString() ===
+                                  currentUserId && (
+                                  <div className="flex gap-2 mt-1">
+                                    <button
+                                      onClick={() => handleEditComment(comment)}
+                                      className="text-sm text-blue-500 hover:text-blue-700"
+                                      disabled={
+                                        isEditCommentLoading ||
+                                        isDeleteCommentLoading
+                                      }
+                                    >
+                                      Edytuj
+                                    </button>
+                                    <button
+                                      onClick={() =>
+                                        handleDeleteComment(comment.id)
+                                      }
+                                      className="text-sm text-red-500 hover:text-red-600"
+                                      disabled={
+                                        isEditCommentLoading ||
+                                        isDeleteCommentLoading
+                                      }
+                                    >
+                                      Usuń
+                                    </button>
+                                  </div>
+                                )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <textarea
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-200 resize-none"
+                    rows={2}
+                    placeholder="Dodaj komentarz..."
+                    disabled={isAddCommentLoading}
+                  />
+                  <button
+                    onClick={handleAddComment}
+                    className={`px-4 py-2 bg-blue-500 text-white rounded text-sm ${
+                      isAddCommentLoading ? "opacity-70 cursor-not-allowed" : ""
+                    }`}
+                    disabled={isAddCommentLoading}
+                  >
+                    {isAddCommentLoading ? "Dodawanie..." : "Dodaj"}
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </div>

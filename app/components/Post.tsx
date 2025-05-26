@@ -12,14 +12,15 @@ interface Post {
   likes_count: number;
   already_liked: boolean;
   author_profile_image_url: string;
-  comments_count: number; // Add this field
+  comments_count: number;
 }
 
 interface PostProps {
   post: Post;
+  onCommentClick?: () => void; // New prop to handle comment icon click
 }
 
-export default function Post({ post }: PostProps) {
+export default function Post({ post, onCommentClick }: PostProps) {
   const [likesCount, setLikesCount] = useState(post.likes_count);
   const [isLiked, setIsLiked] = useState(post.already_liked);
 
@@ -126,7 +127,10 @@ export default function Post({ post }: PostProps) {
             )}
             <span>{likesCount}</span>
           </button>
-          <div className="flex items-center space-x-1 text-gray-600">
+          <button
+            onClick={onCommentClick}
+            className="flex items-center space-x-1 text-gray-600 hover:text-blue-500"
+          >
             <svg
               className="w-5 h-5"
               fill="none"
@@ -141,7 +145,7 @@ export default function Post({ post }: PostProps) {
               />
             </svg>
             <span>{post.comments_count}</span>
-          </div>
+          </button>
         </div>
       </div>
     </div>
