@@ -149,7 +149,7 @@ export function Profile({ username }: { username: string }) {
           setPosts([]);
           setUserData((prev) => ({
             ...prev,
-            postsCount: 0,
+            posts局面: 0,
           }));
           return;
         }
@@ -166,6 +166,7 @@ export function Profile({ username }: { username: string }) {
           ? new Date(post.creation_timestamp)
           : undefined,
         already_liked: post.already_liked || false,
+        comments_count: post.comments_count || 0, // Include comments_count
       }));
 
       setPosts(formattedPosts);
@@ -175,6 +176,43 @@ export function Profile({ username }: { username: string }) {
       }));
     } catch (err) {
       console.error("Błąd podczas pobierania postów:", err);
+    }
+  };
+
+  // Funkcja do pobierania pojedynczego posta
+  const fetchSinglePost = async (postId: number) => {
+    try {
+      const response = await fetch(`http://localhost:5069/posts/${postId}`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Nie udało się pobrać danych posta");
+      }
+
+      const postData = await response.json();
+      return {
+        id: postData.id,
+        image: postData.image_url
+          ? `http://localhost${postData.image_url}`
+          : "",
+        description: postData.description || "",
+        likes: postData.likes_count || 0,
+        timestamp: postData.creation_timestamp
+          ? new Date(postData.creation_timestamp)
+          : undefined,
+        already_liked: postData.already_liked || false,
+        comments_count: postData.comments_count || 0,
+      };
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Wystąpił nieoczekiwany błąd"
+      );
+      return null;
     }
   };
 
@@ -330,6 +368,14 @@ export function Profile({ username }: { username: string }) {
     setSelectedPost(null);
   };
 
+  // obsluga kliknięcia w post
+  const handlePostClick = async (postId: number) => {
+    const postData = await fetchSinglePost(postId);
+    if (postData) {
+      setSelectedPost(postData);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -458,7 +504,7 @@ export function Profile({ username }: { username: string }) {
               <div
                 key={post.id}
                 className="aspect-square bg-gray-200 relative group cursor-pointer"
-                onClick={() => setSelectedPost(post)}
+                onClick={() => handlePostClick(post.id)}
               >
                 <img
                   src={post.image}
@@ -475,6 +521,22 @@ export function Profile({ username }: { username: string }) {
                       <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                     </svg>
                     {post.likes}
+                  </span>
+                  <span className="flex items-center mx-2">
+                    <svg
+                      className="w-5 h-5 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      strokeWidth="2"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                      />
+                    </svg>
+                    {post.comments_count || 0}
                   </span>
                 </div>
               </div>
