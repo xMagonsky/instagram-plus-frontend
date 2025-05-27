@@ -3,6 +3,7 @@ import { Grid } from "lucide-react";
 import Navbar from "../../components/Navbar";
 import { NavLink } from "react-router";
 import PostFetcher from "../../components/PostFetcher";
+import { PostModal } from "../../components/PostModal";
 
 interface Post {
   id: string;
@@ -13,22 +14,85 @@ interface Post {
   create_timestamp: string;
   author_name: string;
   author_profile_image_url: string;
+  likes_count: number;
+  already_liked: boolean;
+  comments_count: number;
+}
+
+interface PostData {
+  id: number;
+  image: string;
+  description: string;
+  likes: number;
+  timestamp?: Date;
+  already_liked?: boolean;
+  comments_count?: number;
 }
 
 export default function Explore() {
+  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  const [isOwnPost, setIsOwnPost] = useState(false);
+
+  const handlePostClick = async (postId: string) => {
+    try {
+      const response = await fetch(`http://localhost:5069/posts/${postId}`, {
+        method: "GET",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!response.ok) {
+        throw new Error("Nie udało się pobrać danych posta");
+      }
+      const postData = await response.json();
+      const currentUserId = localStorage.getItem("user_id");
+      setSelectedPost({
+        id: postData.id,
+        author_username: postData.author_username,
+        author_surname: postData.author_surname,
+        image_url: `http://localhost${postData.image_url}`,
+        description: postData.description,
+        create_timestamp: postData.creation_timestamp,
+        author_name: postData.author_name,
+        author_profile_image_url: postData.author_profile_image_url,
+        likes_count: postData.likes_count,
+        already_liked: postData.already_liked,
+        comments_count: postData.comments_count || 0,
+      });
+      setIsOwnPost(currentUserId === postData.author_id.toString());
+    } catch (err) {
+      console.error("Błąd podczas pobierania posta:", err);
+    }
+  };
+
+  const handlePostUpdated = (updatedPost: PostData) => {
+    setSelectedPost((prev) =>
+      prev
+        ? {
+            ...prev,
+            image_url: updatedPost.image,
+            description: updatedPost.description,
+            likes_count: updatedPost.likes,
+            already_liked: updatedPost.already_liked || false,
+            comments_count: updatedPost.comments_count || 0,
+          }
+        : null
+    );
+  };
+
+  const handlePostDeleted = (postId: number) => {
+    setSelectedPost(null);
+  };
+
   return (
     <PostFetcher>
       {({ posts, loading }) => (
         <div className="flex flex-col min-h-screen bg-gray-100">
           <Navbar />
           <div className="flex-1 py-6 px-1 max-w-full mx-auto w-full">
-            {/* Header */}
             <div className="flex items-center mb-6">
               <Grid className="mr-2 text-gray-700" />
               <h1 className="text-2xl font-semibold text-gray-900">Odkrywaj</h1>
             </div>
-
-            {/* Grid with Responsive Columns */}
             {loading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
                 {[...Array(8)].map((_, index) => (
@@ -44,6 +108,7 @@ export default function Explore() {
                   <div
                     key={post.id}
                     className="aspect-square rounded-lg overflow-hidden cursor-pointer group"
+                    onClick={() => handlePostClick(post.id)}
                   >
                     <div className="relative w-full h-full">
                       <img
@@ -51,7 +116,6 @@ export default function Explore() {
                         alt={`Post by ${post.author_name}`}
                         className="object-cover w-full h-full"
                       />
-                      {/* Hover Overlay */}
                       <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
                         <NavLink
                           to={`/profile/${post.author_username}`}
@@ -80,14 +144,30 @@ export default function Explore() {
                 ))}
               </div>
             )}
-
-            {/* Empty State */}
             {posts.length === 0 && !loading && (
               <div className="flex justify-center items-center h-40">
-                <p className="text-gray-500 text-lg">Brak postów do wyświetlenia</p>
+                <p className="text-gray-500 text-lg">
+                  Brak postów do wyświetlenia
+                </p>
               </div>
             )}
           </div>
+          {selectedPost && (
+            <PostModal
+              post={{
+                id: parseInt(selectedPost.id),
+                image: selectedPost.image_url,
+                description: selectedPost.description,
+                likes: selectedPost.likes_count,
+                already_liked: selectedPost.already_liked,
+                comments_count: selectedPost.comments_count,
+              }}
+              isOwnPost={isOwnPost}
+              onClose={() => setSelectedPost(null)}
+              onPostUpdated={handlePostUpdated}
+              onPostDeleted={handlePostDeleted}
+            />
+          )}
         </div>
       )}
     </PostFetcher>

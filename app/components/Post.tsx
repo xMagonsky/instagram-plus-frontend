@@ -17,7 +17,7 @@ interface Post {
 
 interface PostProps {
   post: Post;
-  onCommentClick?: () => void; // New prop to handle comment icon click
+  onCommentClick?: (postId: string) => void; // Updated to pass postId
 }
 
 export default function Post({ post, onCommentClick }: PostProps) {
@@ -128,7 +128,7 @@ export default function Post({ post, onCommentClick }: PostProps) {
             <span>{likesCount}</span>
           </button>
           <button
-            onClick={onCommentClick}
+            onClick={() => onCommentClick?.(post.id)}
             className="flex items-center space-x-1 text-gray-600 hover:text-blue-500"
           >
             <svg
