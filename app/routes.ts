@@ -10,6 +10,7 @@ export default [
         index("./routes/home.tsx"),
         route("explore", "./routes/front-pages/explore.tsx"),
         route("profile/:username", "./routes/front-pages/profile.tsx"),
+        route("search", "./routes/front-pages/search.tsx"),
     ]),
 
 

@@ -1,4 +1,4 @@
-import { User, PlusSquare, Compass, Home} from "lucide-react";
+import { User, PlusSquare, Compass, Home, Search} from "lucide-react";
 import { useNavigate } from "react-router";
 import { useState } from "react";
 import { AddPost } from "./AddPost";
@@ -7,6 +7,7 @@ import { LogoutButton } from "./LogoutButton";
 export default function Navbar() {
   const navigate = useNavigate();
   const [showAddPost, setShowAddPost] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const handlePostAdded = (newPost: any) => {
     setShowAddPost(false);
@@ -21,6 +22,19 @@ export default function Navbar() {
     }
   };
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery("");
+    }
+  };
+
+  const handleSearchIconClick = () => {
+    navigate("/search");
+  };
+
+
   return (
     <div className="flex items-center justify-between px-4 py-3 bg-white shadow">
       <div className="flex items-center">
@@ -30,16 +44,17 @@ export default function Navbar() {
         >
           Instagram+
         </h1>
-        <input
-          type="text"
-          placeholder="Szukaj"
-          className="px-4 py-2 border rounded-md max-w-xs hidden md:block"
-        />
-      </div>
+    </div>
+
       <div className="flex space-x-4 items-center">
         <Home
           className="cursor-pointer hover:text-blue-500"
           onClick={() => navigate("/")}
+        />
+        {/* Desktop Search Icon\*/}
+        <Search
+          className="cursor-pointer hover:text-blue-500 transition-colors hidden md:block"
+          onClick={handleSearchIconClick}
         />
         <Compass
           className="cursor-pointer hover:text-blue-500"
@@ -65,7 +80,6 @@ export default function Navbar() {
           onPostAdded={handlePostAdded}
           onCancel={() => setShowAddPost(false)}
           onRefetch={() => {
-            // Dodatkowe wywołanie refetch jeśli dostępne
             if ((window as any).feedRefetch) {
               (window as any).feedRefetch();
             }
