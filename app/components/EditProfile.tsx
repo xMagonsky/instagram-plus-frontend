@@ -93,6 +93,8 @@ useEffect(() => {
         throw new Error(errorData.error || 'Wystąpił błąd podczas aktualizacji profilu');
       }
       
+      let finalUserData = { ...editedUser };
+
       // Jeśli mamy nowe zdjęcie profilowe, wysyłamy je
       if (editedUser.profileImageFile) {
         const formData = new FormData();
@@ -117,12 +119,21 @@ useEffect(() => {
         }
         
         const imageData = await imageResponse.json();
-        editedUser.profileImage = `http://localhost:5069${imageData.image_url}`;
+     
+        finalUserData.profileImage = previewImage;
+        finalUserData.profileImageFile = undefined;
+
+        setEditedUser(prev => ({
+          ...prev,
+          profileImage: previewImage,
+          profileImageFile: undefined
+        }));
+
+        console.log("Przekazuję do onSave:", finalUserData);
       }
       
       // Aktualizacja interfejsu po udanym zapisie
-      onSave(editedUser);
-      
+      onSave(finalUserData);
     } catch (err) {
       console.error("Błąd podczas zapisywania danych:", err);
       setError(err instanceof Error ? err.message : 'Wystąpił nieoczekiwany błąd');

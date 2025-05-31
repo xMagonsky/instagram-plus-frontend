@@ -149,7 +149,7 @@ export function Profile({ username }: { username: string }) {
           setPosts([]);
           setUserData((prev) => ({
             ...prev,
-            posts局面: 0,
+            postsCount: 0,
           }));
           return;
         }
@@ -334,11 +334,54 @@ export function Profile({ username }: { username: string }) {
   };
 
   // obsluga zapisywania zmian w profilu
-  const handleProfileSave = (editedUser: UserData) => {
-    setUserData(editedUser);
-    setShowEditProfile(false);
-    fetchUserPosts();
-  };
+const handleProfileSave = async (editedUser: UserData) => {
+  // Natychmiast aktualizuj dane użytkownika
+  setUserData(editedUser);
+  setShowEditProfile(false);
+  
+  // Jeśli zostało zmienione zdjęcie profilowe, odśwież profil z serwera
+  if (editedUser.profileImageFile !== undefined || editedUser.profileImage.startsWith('blob:')) {
+    console.log("Odświeżam profil z serwera...");
+    
+    // Krótkie opóźnienie żeby serwer zdążył zapisać plik
+    setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `http://localhost:5069/profile/name/${username}`,
+          {
+            method: "GET",
+            credentials: "include",
+            headers: {
+              Accept: "application/json",
+            },
+          }
+        );
+
+        if (response.ok) {
+          const profileData = await response.json();
+          const cacheBreaker = Math.random().toString(36).substring(7);
+          const newImageUrl = profileData.profile_image_url
+            ? `http://localhost${profileData.profile_image_url}?v=${cacheBreaker}`
+            : "/api/placeholder/150/150";
+            
+          setUserData(prev => ({
+            ...prev,
+            profileImage: newImageUrl,
+          }));
+          
+          // Jeśli używaliśmy blob URL, zwolnij go
+          if (editedUser.profileImage.startsWith('blob:')) {
+            URL.revokeObjectURL(editedUser.profileImage);
+          }
+          
+          console.log("Profil odświeżony z nowym zdjęciem:", newImageUrl);
+        }
+      } catch (err) {
+        console.error("Błąd podczas odświeżania profilu:", err);
+      }
+    }, 500);
+  }
+};
 
   // obsluga dodawania nowego posta
   const handlePostAdded = (newPost: PostData) => {
@@ -348,6 +391,7 @@ export function Profile({ username }: { username: string }) {
       postsCount: prev.postsCount + 1,
     }));
     setShowAddPost(false);
+    fetchUserPosts();
   };
 
   // obsluga aktualizacji posta
@@ -560,6 +604,7 @@ export function Profile({ username }: { username: string }) {
         <AddPost
           onPostAdded={handlePostAdded}
           onCancel={() => setShowAddPost(false)}
+          onRefetch={fetchUserPosts}
         />
       )}
 

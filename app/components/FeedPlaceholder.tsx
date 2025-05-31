@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PostFetcher from "./PostFetcher";
 import Post from "./Post";
 import { PostModal } from "./PostModal";
@@ -30,6 +30,16 @@ interface PostData {
 export default function Feed() {
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [isOwnPost, setIsOwnPost] = useState(false);
+  const [refetchFunction, setRefetchFunction] = useState<(() => void) | null>(null);
+
+    useEffect(() => {
+    if (refetchFunction) {
+      (window as any).feedRefetch = refetchFunction;
+    }
+    return () => {
+      delete (window as any).feedRefetch;
+    };
+  }, [refetchFunction]);
 
   const handleCommentClick = async (postId: string) => {
     try {
@@ -84,24 +94,31 @@ export default function Feed() {
   return (
     <div className="flex flex-col items-center w-full space-y-6">
       <PostFetcher>
-        {({ posts, loading }) => (
-          <>
-            {loading
-              ? [...Array(5)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="w-full max-w-[414px] aspect-[4/5] bg-gray-200 rounded-xl animate-pulse"
-                  />
-                ))
-              : posts.map((post) => (
-                  <Post
-                    key={post.id}
-                    post={post}
-                    onCommentClick={handleCommentClick}
-                  />
-                ))}
-          </>
-        )}
+        {({ posts, loading, refetch }) => {
+          // Ustaw funkcję refetch po pierwszym renderze
+          if (!refetchFunction) {
+            setRefetchFunction(() => refetch);
+          }
+          
+          return (
+            <>
+              {loading
+                ? [...Array(5)].map((_, i) => (
+                    <div
+                      key={i}
+                      className="w-full max-w-[414px] aspect-[4/5] bg-gray-200 rounded-xl animate-pulse"
+                    />
+                  ))
+                : posts.map((post) => (
+                    <Post
+                      key={post.id}
+                      post={post}
+                      onCommentClick={handleCommentClick}
+                    />
+                  ))}
+            </>
+          );
+        }}
       </PostFetcher>
       {selectedPost && (
         <PostModal

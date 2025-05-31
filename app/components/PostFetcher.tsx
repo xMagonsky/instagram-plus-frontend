@@ -12,17 +12,18 @@ interface Post {
   likes_count: number;
   is_liked: boolean;
   already_liked: boolean;
+  comments_count: number;
 }
 
 interface PostFetcherProps {
-  children: (props: { posts: Post[]; loading: boolean }) => JSX.Element;
+  children: (props: { posts: Post[]; loading: boolean; refetch: () => void }) => JSX.Element;
 }
 
 export default function PostFetcher({ children }: PostFetcherProps) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+
     const fetchPosts = async () => {
       try {
         const response = await fetch("http://localhost:5069/posts", {
@@ -46,8 +47,9 @@ export default function PostFetcher({ children }: PostFetcherProps) {
       }
     };
 
+  useEffect(() => {
     fetchPosts();
   }, []);
 
-  return children({ posts, loading });
+  return children({ posts, loading, refetch: fetchPosts });
 }

@@ -13,9 +13,10 @@ interface PostData {
 interface AddPostProps {
   onPostAdded: (post: PostData) => void;
   onCancel: () => void;
+  onRefetch?: () => void;
 }
 
-export function AddPost({ onPostAdded, onCancel }: AddPostProps) {
+export function AddPost({ onPostAdded, onCancel, onRefetch }: AddPostProps) {
   const [image, setImage] = useState<File | null>(null);
   const [description, setDescription] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
@@ -88,6 +89,7 @@ export function AddPost({ onPostAdded, onCancel }: AddPostProps) {
       };
 
       onPostAdded(newPost);
+      onRefetch?.();
     } catch (err) {
       console.error("Błąd podczas dodawania postu:", err);
       setError(err instanceof Error ? err.message : "Wystąpił nieznany błąd");

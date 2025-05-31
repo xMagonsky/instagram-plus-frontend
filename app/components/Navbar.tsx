@@ -10,7 +10,15 @@ export default function Navbar() {
 
   const handlePostAdded = (newPost: any) => {
     setShowAddPost(false);
-    navigate("/"); // Nawigacja do strony głównej po dodaniu posta
+
+    // Odśwież listę postów jeśli jesteśmy na stronie głównej
+    if ((window as any).feedRefetch) {
+      (window as any).feedRefetch();
+    }
+
+    if (window.location.pathname !== "/") {
+      navigate("/");
+    }
   };
 
   return (
@@ -56,6 +64,12 @@ export default function Navbar() {
         <AddPost
           onPostAdded={handlePostAdded}
           onCancel={() => setShowAddPost(false)}
+          onRefetch={() => {
+            // Dodatkowe wywołanie refetch jeśli dostępne
+            if ((window as any).feedRefetch) {
+              (window as any).feedRefetch();
+            }
+          }}
         />
       )}
     </div>
