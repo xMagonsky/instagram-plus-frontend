@@ -1,6 +1,6 @@
-import { User, PlusSquare, Compass, Home, Search} from "lucide-react";
+import { User, PlusSquare, Compass, Home, Search, Shield} from "lucide-react";
 import { useNavigate } from "react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AddPost } from "./AddPost";
 import { LogoutButton } from "./LogoutButton";
 
@@ -8,6 +8,7 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [showAddPost, setShowAddPost] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const handlePostAdded = (newPost: any) => {
     setShowAddPost(false);
@@ -34,7 +35,16 @@ export default function Navbar() {
     navigate("/search");
   };
 
+  useEffect(() => {
+    const checkAdminStatus = () => {
+      const adminStatus = localStorage.getItem("is_admin");
+      setIsAdmin(adminStatus === "true");
+    };
 
+    checkAdminStatus();
+  }, []);
+
+  
   return (
     <div className="flex items-center justify-between px-4 py-3 bg-white shadow">
       <div className="flex items-center">
@@ -64,6 +74,13 @@ export default function Navbar() {
           className="cursor-pointer hover:text-blue-500"
           onClick={() => setShowAddPost(true)}
         />
+        {/* Admin Panel - only show for admins */}
+        {isAdmin && (
+          <Shield
+            className="cursor-pointer hover:text-red-500 transition-colors w-6 h-6"
+            onClick={() => navigate("/admin")}
+          />
+        )}
         <User
           className="cursor-pointer hover:text-blue-500"
           onClick={() => {

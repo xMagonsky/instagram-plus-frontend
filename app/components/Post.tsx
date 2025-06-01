@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router";
+import { ReportButton } from "./ReportButton";
 
 interface Post {
   id: string;
@@ -23,6 +24,8 @@ interface PostProps {
 export default function Post({ post, onCommentClick }: PostProps) {
   const [likesCount, setLikesCount] = useState(post.likes_count);
   const [isLiked, setIsLiked] = useState(post.already_liked);
+  const currentUsername = localStorage.getItem("username");
+  const isOwnPost = currentUsername === post.author_username;
 
   const handleHeartClick = async () => {
     if (isLiked) {
@@ -71,21 +74,33 @@ export default function Post({ post, onCommentClick }: PostProps) {
   return (
     <div className="w-full max-w-[414px] bg-white rounded-xl shadow-sm overflow-hidden">
       {/* Profile picture and username as a single clickable area */}
-      <NavLink
-        to={`/profile/${post.author_username}`}
-        className="flex items-center p-4 hover:bg-gray-100 transition-colors"
-      >
-        <img
-          src={
-            post.author_profile_image_url
-              ? `http://localhost${post.author_profile_image_url}`
-              : "https://via.placeholder.com/32"
-          }
-          alt={`${post.author_username}'s profile`}
-          className="w-8 h-8 rounded-full object-cover mr-2"
-        />
-        <span className="font-semibold text-sm">{post.author_username}</span>
-      </NavLink>
+      <div className="flex items-center justify-between p-4">
+        <NavLink
+          to={`/profile/${post.author_username}`}
+          className="flex items-center hover:bg-gray-100 transition-colors rounded-lg p-1 -m-1"
+        >
+          <img
+            src={
+              post.author_profile_image_url
+                ? `http://localhost${post.author_profile_image_url}`
+                : "https://via.placeholder.com/32"
+            }
+            alt={`${post.author_username}'s profile`}
+            className="w-8 h-8 rounded-full object-cover mr-2"
+          />
+          <span className="font-semibold text-sm">{post.author_username}</span>
+        </NavLink>
+        
+        {/* Report button - only show if not own post */}
+        {!isOwnPost && (
+          <ReportButton
+            type="post"
+            targetId={parseInt(post.id)}
+            targetName={`${post.author_username}: ${post.description.slice(0, 30)}${post.description.length > 30 ? '...' : ''}`}
+            variant="menu"
+          />
+        )}
+      </div>
       <img
         src={`http://localhost${post.image_url}`}
         alt="Post"

@@ -53,8 +53,13 @@ export function Login() {
       const data = await response.json();
 
       setFormMessage("✅ Zalogowano pomyślnie!");
+
+      // Store user data including admin status
       localStorage.setItem("username", username);
-      localStorage.setItem("user_id", data.user_id);
+      localStorage.setItem("user_id", data.user_id.toString());
+      localStorage.setItem("is_admin", data.is_admin.toString()); // DODAJ TO
+      localStorage.setItem("is_premium", data.is_premium.toString()); // DODAJ TO
+
       // Przekierowanie po udanym logowaniu
       setTimeout(() => navigate("/"), 100);
     } catch (err) {

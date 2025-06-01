@@ -3,6 +3,7 @@ import { EditProfile } from "./EditProfile";
 import { AddPost } from "./AddPost";
 import { PostModal } from "./PostModal";
 import { UserListModal } from "./UserListModal";
+import { ReportButton } from "./ReportButton";
 
 // definicja typow
 interface UserData {
@@ -465,16 +466,27 @@ const handleProfileSave = async (editedUser: UserData) => {
                   Edytuj profil
                 </button>
               ) : (
-                <button
-                  onClick={handleFollowToggle}
-                  className={`px-4 py-1 ${
-                    isFollowing
-                      ? "bg-gray-300 text-black"
-                      : "bg-blue-500 text-white"
-                  } rounded font-medium text-sm`}
-                >
-                  {isFollowing ? "Przestań obserwować" : "Obserwuj"}
-                </button>
+                <>
+                  <button
+                    onClick={handleFollowToggle}
+                    className={`px-4 py-1 ${
+                      isFollowing
+                        ? "bg-gray-300 text-black"
+                        : "bg-blue-500 text-white"
+                    } rounded font-medium text-sm`}
+                  >
+                    {isFollowing ? "Przestań obserwować" : "Obserwuj"}
+                  </button>
+                  
+                  {/* Report button for non-own profiles */}
+                  <ReportButton
+                    type="user"
+                    targetId={userData.username}
+                    targetName={userData.username}
+                    variant="button"
+                    className="text-xs"
+                  />
+                </>
               )}
             </div>
           </div>

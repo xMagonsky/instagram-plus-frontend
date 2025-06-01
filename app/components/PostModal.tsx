@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { ReportButton } from "./ReportButton";
 
 interface Comment {
   id: number;
@@ -535,45 +536,48 @@ export function PostModal({
                             </div>
                           ) : (
                             <div>
-                              <p className="text-sm">
-                                <span className="font-semibold">
-                                  {comment.author_username}
-                                </span>{" "}
-                                {comment.content}
-                              </p>
-                              <p className="text-xs text-gray-400">
-                                {new Date(
-                                  comment.creation_timestamp
-                                ).toLocaleDateString()}
-                              </p>
-                              {currentUserId &&
-                                comment.author_id.toString() ===
-                                  currentUserId && (
-                                  <div className="flex gap-2 mt-1">
-                                    <button
-                                      onClick={() => handleEditComment(comment)}
-                                      className="text-sm text-blue-500 hover:text-blue-700"
-                                      disabled={
-                                        isEditCommentLoading ||
-                                        isDeleteCommentLoading
-                                      }
-                                    >
-                                      Edytuj
-                                    </button>
-                                    <button
-                                      onClick={() =>
-                                        handleDeleteComment(comment.id)
-                                      }
-                                      className="text-sm text-red-500 hover:text-red-600"
-                                      disabled={
-                                        isEditCommentLoading ||
-                                        isDeleteCommentLoading
-                                      }
-                                    >
-                                      Usuń
-                                    </button>
-                                  </div>
+                              <div className="flex items-start justify-between">
+                                <div className="flex-1">
+                                  <p className="text-sm">
+                                    <span className="font-semibold">{comment.author_username}</span>{" "}
+                                    {comment.content}
+                                  </p>
+                                  <p className="text-xs text-gray-400">
+                                    {new Date(comment.creation_timestamp).toLocaleDateString()}
+                                  </p>
+                                </div>
+                                
+                                {/* Report button - only show if not own comment */}
+                                {currentUserId && comment.author_id.toString() !== currentUserId && (
+                                  <ReportButton
+                                    type="comment"
+                                    targetId={comment.id}
+                                    targetName={`${comment.author_username}: ${comment.content.slice(0, 30)}${comment.content.length > 30 ? '...' : ''}`}
+                                    variant="icon"
+                                    className="ml-2"
+                                  />
                                 )}
+                              </div>
+                              
+                              {/* Edit/Delete buttons for own comments */}
+                              {currentUserId && comment.author_id.toString() === currentUserId && (
+                                <div className="flex gap-2 mt-1">
+                                  <button
+                                    onClick={() => handleEditComment(comment)}
+                                    className="text-sm text-blue-500 hover:text-blue-700"
+                                    disabled={isEditCommentLoading || isDeleteCommentLoading}
+                                  >
+                                    Edytuj
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteComment(comment.id)}
+                                    className="text-sm text-red-500 hover:text-red-600"
+                                    disabled={isEditCommentLoading || isDeleteCommentLoading}
+                                  >
+                                    Usuń
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>

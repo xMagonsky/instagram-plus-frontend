@@ -4,6 +4,7 @@ import Navbar from "../../components/Navbar";
 import { NavLink } from "react-router";
 import PostFetcher from "../../components/PostFetcher";
 import { PostModal } from "../../components/PostModal";
+import { ReportButton } from "../../components/ReportButton";
 
 interface Post {
   id: string;
@@ -83,6 +84,11 @@ export default function Explore() {
     setSelectedPost(null);
   };
 
+  const isCurrentUserPost = (post: Post) => {
+    const currentUsername = localStorage.getItem("username");
+    return currentUsername === post.author_username;
+  };
+
   return (
     <PostFetcher>
       {({ posts, loading }) => (
@@ -117,6 +123,23 @@ export default function Explore() {
                         className="object-cover w-full h-full"
                       />
                       <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
+                        {/* Report button - top right corner */}
+                        {!isCurrentUserPost(post) && (
+                          <div 
+                            className="absolute top-2 right-2"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <ReportButton
+                              type="post"
+                              targetId={parseInt(post.id)}
+                              targetName={`${post.author_username}: ${post.description.slice(0, 30)}${post.description.length > 30 ? '...' : ''}`}
+                              variant="icon"
+                              className="bg-white bg-opacity-20 hover:bg-opacity-40 text-white hover:text-red-300"
+                            />
+                          </div>
+                        )}
+                        
+                        {/* Profile link */}
                         <NavLink
                           to={`/profile/${post.author_username}`}
                           className="flex items-center mb-2 hover:bg-gray-800 hover:bg-opacity-20 transition-colors rounded-lg p-2"
@@ -135,6 +158,8 @@ export default function Explore() {
                             {post.author_username}
                           </p>
                         </NavLink>
+                        
+                        {/* Description */}
                         <p className="text-white text-xs text-center px-2 line-clamp-2">
                           {post.description}
                         </p>
