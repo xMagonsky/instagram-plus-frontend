@@ -149,7 +149,7 @@ export default function Explore() {
                             src={
                               post.author_profile_image_url
                                 ? `http://localhost${post.author_profile_image_url}`
-                                : "https://via.placeholder.com/32"
+                                : "/default-profile-img.jpg"
                             }
                             alt={`${post.author_username}'s profile`}
                             className="w-8 h-8 rounded-full object-cover mr-2"

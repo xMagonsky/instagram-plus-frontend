@@ -447,7 +447,7 @@ const handleProfileSave = async (editedUser: UserData) => {
         {/* zdjecie profilowe */}
         <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gray-300 overflow-hidden">
           <img
-            src={userData.profileImage}
+            src={userData.profileImage ? userData.profileImage : "/default-profile-img.jpg"}
             alt={`Zdjęcie profilowe ${userData.username}`}
             className="w-full h-full object-cover"
           />

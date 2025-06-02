@@ -493,7 +493,7 @@ export function PostModal({
                           src={
                             comment.author_profile_image_url
                               ? `http://localhost${comment.author_profile_image_url}`
-                              : "https://via.placeholder.com/32"
+                              : "/default-profile-img.jpg"
                           }
                           alt={`${comment.author_username}'s profile`}
                           className="w-8 h-8 rounded-full object-cover"
