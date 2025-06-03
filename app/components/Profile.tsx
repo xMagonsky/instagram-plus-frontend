@@ -4,6 +4,8 @@ import { AddPost } from "./AddPost";
 import { PostModal } from "./PostModal";
 import { UserListModal } from "./UserListModal";
 import { ReportButton } from "./ReportButton";
+import { Crown } from "lucide-react";
+import { usePremiumStatus } from "./AdBanner";
 
 // definicja typow
 interface UserData {
@@ -44,21 +46,23 @@ export function Profile({ username }: { username: string }) {
   const [showFollowingModal, setShowFollowingModal] = useState(false);
   const [followersList, setFollowersList] = useState<User[]>([]);
   const [followingList, setFollowingList] = useState<User[]>([]);
+  const { isPremium, loading: premiumLoading } = usePremiumStatus();
 
-  // Pobieranie danych z localStorage w useEffect
+
+  
+
   useEffect(() => {
     setUserId(localStorage.getItem("user_id"));
     setCurrentUsername(localStorage.getItem("username"));
   }, []);
 
-  // Sprawdzenie czy profil należy do zalogowanego użytkownika
+
   useEffect(() => {
     if (currentUsername && username) {
       setIsOwnProfile(currentUsername === username);
     }
   }, [currentUsername, username]);
 
-  // stan z danymi uzytkownika
   const [userData, setUserData] = useState<UserData>({
     username: username || "",
     fullName: "",
@@ -76,6 +80,22 @@ export function Profile({ username }: { username: string }) {
   // stan do kontrolowania wyswietlania modali
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [showAddPost, setShowAddPost] = useState(false);
+
+    // Nasłuchuj eventu z reklam do otwierania edycji profilu
+  useEffect(() => {
+    const handleOpenEditProfile = () => {
+      if (isOwnProfile) {
+        setShowEditProfile(true);
+      }
+    };
+
+    window.addEventListener("openEditProfile", handleOpenEditProfile);
+    return () => {
+      window.removeEventListener("openEditProfile", handleOpenEditProfile);
+    };
+  }, [isOwnProfile]);
+
+
 
   // Pobieranie profilu użytkownika
   useEffect(() => {
@@ -101,6 +121,9 @@ export function Profile({ username }: { username: string }) {
         }
 
         const profileData = await response.json();
+        
+
+
         setUserData({
           username: profileData.username || username || "",
           fullName: `${profileData.name || ""} ${
@@ -370,7 +393,6 @@ const handleProfileSave = async (editedUser: UserData) => {
             profileImage: newImageUrl,
           }));
           
-          // Jeśli używaliśmy blob URL, zwolnij go
           if (editedUser.profileImage.startsWith('blob:')) {
             URL.revokeObjectURL(editedUser.profileImage);
           }

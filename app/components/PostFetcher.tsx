@@ -17,16 +17,22 @@ interface Post {
 
 interface PostFetcherProps {
   children: (props: { posts: Post[]; loading: boolean; refetch: () => void }) => JSX.Element;
+  feedType?: "all" | "followed";
 }
 
-export default function PostFetcher({ children }: PostFetcherProps) {
+export default function PostFetcher({ children, feedType = "all" }: PostFetcherProps) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
 
 
     const fetchPosts = async () => {
       try {
-        const response = await fetch("http://localhost:5069/posts", {
+
+        const endpoint = feedType === "followed" 
+        ? "http://localhost:5069/posts/followed"
+        : "http://localhost:5069/posts";
+
+        const response = await fetch(endpoint, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -49,7 +55,7 @@ export default function PostFetcher({ children }: PostFetcherProps) {
 
   useEffect(() => {
     fetchPosts();
-  }, []);
+  }, [feedType]);
 
   return children({ posts, loading, refetch: fetchPosts });
 }
