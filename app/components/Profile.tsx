@@ -6,6 +6,7 @@ import { UserListModal } from "./UserListModal";
 import { ReportButton } from "./ReportButton";
 import { Crown } from "lucide-react";
 import { usePremiumStatus } from "./AdBanner";
+import { AccountSettingsModal } from "./AccountSettingsModal";
 
 // definicja typow
 interface UserData {
@@ -44,6 +45,7 @@ export function Profile({ username }: { username: string }) {
   const [selectedPost, setSelectedPost] = useState<PostData | null>(null);
   const [showFollowersModal, setShowFollowersModal] = useState(false);
   const [showFollowingModal, setShowFollowingModal] = useState(false);
+  const [showAccountSettings, setShowAccountSettings] = useState(false);
   const [followersList, setFollowersList] = useState<User[]>([]);
   const [followingList, setFollowingList] = useState<User[]>([]);
   const { isPremium, loading: premiumLoading } = usePremiumStatus();
@@ -190,7 +192,7 @@ export function Profile({ username }: { username: string }) {
           ? new Date(post.creation_timestamp)
           : undefined,
         already_liked: post.already_liked || false,
-        comments_count: post.comments_count || 0, // Include comments_count
+        comments_count: post.comments_count || 0,
       }));
 
       setPosts(formattedPosts);
@@ -358,28 +360,10 @@ export function Profile({ username }: { username: string }) {
   };
 
   // obsluga zapisywania zmian w profilu
-const handleProfileSave = async (editedUser: UserData) => {
-  // Natychmiast aktualizuj dane użytkownika
-  setUserData(editedUser);
-  setShowEditProfile(false);
-  
-  // Jeśli zostało zmienione zdjęcie profilowe, odśwież profil z serwera
-  if (editedUser.profileImageFile !== undefined || editedUser.profileImage.startsWith('blob:')) {
-    console.log("Odświeżam profil z serwera...");
-    
-    // Krótkie opóźnienie żeby serwer zdążył zapisać plik
-    setTimeout(async () => {
-      try {
-        const response = await fetch(
-          `http://localhost:5069/profile/name/${username}`,
-          {
-            method: "GET",
-            credentials: "include",
-            headers: {
-              Accept: "application/json",
-            },
-          }
-        );
+  const handleProfileSave = async (editedUser: UserData) => {
+    // Natychmiast aktualizuj dane użytkownika
+    setUserData(editedUser);
+    setShowEditProfile(false);
 
         if (response.ok) {
           const profileData = await response.json();
@@ -395,16 +379,52 @@ const handleProfileSave = async (editedUser: UserData) => {
           
           if (editedUser.profileImage.startsWith('blob:')) {
             URL.revokeObjectURL(editedUser.profileImage);
+    // Jeśli zostało zmienione zdjęcie profilowe, odśwież profil z serwera
+    if (
+      editedUser.profileImageFile !== undefined ||
+      editedUser.profileImage.startsWith("blob:")
+    ) {
+      console.log("Odświeżam profil z serwera...");
+
+      // Krótkie opóźnienie żeby serwer zdążył zapisać plik
+      setTimeout(async () => {
+        try {
+          const response = await fetch(
+            `http://localhost:5069/profile/name/${username}`,
+            {
+              method: "GET",
+              credentials: "include",
+              headers: {
+                Accept: "application/json",
+              },
+            }
+          );
+
+          if (response.ok) {
+            const profileData = await response.json();
+            const cacheBreaker = Math.random().toString(36).substring(7);
+            const newImageUrl = profileData.profile_image_url
+              ? `http://localhost${profileData.profile_image_url}?v=${cacheBreaker}`
+              : "/api/placeholder/150/150";
+
+            setUserData((prev) => ({
+              ...prev,
+              profileImage: newImageUrl,
+            }));
+
+            // Jeśli używaliśmy blob URL, zwolnij go
+            if (editedUser.profileImage.startsWith("blob:")) {
+              URL.revokeObjectURL(editedUser.profileImage);
+            }
+
+            console.log("Profil odświeżony z nowym zdjęciem:", newImageUrl);
           }
-          
-          console.log("Profil odświeżony z nowym zdjęciem:", newImageUrl);
+        } catch (err) {
+          console.error("Błąd podczas odświeżania profilu:", err);
         }
-      } catch (err) {
-        console.error("Błąd podczas odświeżania profilu:", err);
-      }
-    }, 500);
-  }
-};
+      }, 500);
+    }
+  };
 
   // obsluga dodawania nowego posta
   const handlePostAdded = (newPost: PostData) => {
@@ -469,7 +489,11 @@ const handleProfileSave = async (editedUser: UserData) => {
         {/* zdjecie profilowe */}
         <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gray-300 overflow-hidden">
           <img
-            src={userData.profileImage}
+            src={
+              userData.profileImage
+                ? userData.profileImage
+                : "/default-profile-img.jpg"
+            }
             alt={`Zdjęcie profilowe ${userData.username}`}
             className="w-full h-full object-cover"
           />
@@ -481,12 +505,38 @@ const handleProfileSave = async (editedUser: UserData) => {
             <h1 className="text-xl font-semibold">{userData.username}</h1>
             <div className="flex gap-3">
               {isOwnProfile ? (
-                <button
-                  onClick={() => setShowEditProfile(true)}
-                  className="px-4 py-1 bg-blue-500 text-white rounded font-medium text-sm"
-                >
-                  Edytuj profil
-                </button>
+                <>
+                  <button
+                    onClick={() => setShowEditProfile(true)}
+                    className="px-4 py-1 bg-blue-500 text-white rounded font-medium text-sm"
+                  >
+                    Edytuj profil
+                  </button>
+                  <button
+                    onClick={() => setShowAccountSettings(true)}
+                    className="px-2 py-1 bg-gray-500 text-white rounded font-medium text-sm"
+                    title="Ustawienia konta"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      strokeWidth="2"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
+                    </svg>
+                  </button>
+                </>
               ) : (
                 <>
                   <button
@@ -499,7 +549,7 @@ const handleProfileSave = async (editedUser: UserData) => {
                   >
                     {isFollowing ? "Przestań obserwować" : "Obserwuj"}
                   </button>
-                  
+
                   {/* Report button for non-own profiles */}
                   <ReportButton
                     type="user"
@@ -650,6 +700,15 @@ const handleProfileSave = async (editedUser: UserData) => {
           onClose={() => setSelectedPost(null)}
           onPostUpdated={handlePostUpdated}
           onPostDeleted={handlePostDeleted}
+        />
+      )}
+
+      {/* modal ustawień konta */}
+      {showAccountSettings && (
+        <AccountSettingsModal
+          userId={userId || ""}
+          username={username}
+          onClose={() => setShowAccountSettings(false)}
         />
       )}
 

@@ -53,7 +53,7 @@ export function UserListModal({
                   src={
                     user.profile_image_url
                       ? `http://localhost${user.profile_image_url}`
-                      : "/api/placeholder/40/40"
+                      : "/default-profile-img.jpg"
                   }
                   alt={`Zdjęcie profilowe ${user.username}`}
                   className="w-10 h-10 rounded-full mr-3 object-cover"

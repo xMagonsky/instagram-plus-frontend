@@ -450,7 +450,7 @@ export function Search() {
                       src={
                         user.profile_image_url
                           ? `http://localhost${user.profile_image_url}`
-                          : "https://via.placeholder.com/48"
+                          : "/default-profile-img.jpg"
                       }
                       alt={`Zdjęcie profilowe ${user.username}`}
                       className="w-12 h-12 rounded-full object-cover mr-4"
@@ -510,7 +510,7 @@ export function Search() {
                           src={
                             post.author_profile_image_url
                               ? `http://localhost${post.author_profile_image_url}`
-                              : "https://via.placeholder.com/24"
+                              : "/default-profile-img.jpg"
                           }
                           alt={`${post.author_username} avatar`}
                           className="w-6 h-6 rounded-full object-cover mr-2"
