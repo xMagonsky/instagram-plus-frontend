@@ -364,28 +364,11 @@ export function Profile({ username }: { username: string }) {
     // Natychmiast aktualizuj dane użytkownika
     setUserData(editedUser);
     setShowEditProfile(false);
-
-        if (response.ok) {
-          const profileData = await response.json();
-          const cacheBreaker = Math.random().toString(36).substring(7);
-          const newImageUrl = profileData.profile_image_url
-            ? `http://localhost${profileData.profile_image_url}?v=${cacheBreaker}`
-            : "/api/placeholder/150/150";
-            
-          setUserData(prev => ({
-            ...prev,
-            profileImage: newImageUrl,
-          }));
-          
-          if (editedUser.profileImage.startsWith('blob:')) {
-            URL.revokeObjectURL(editedUser.profileImage);
+    
     // Jeśli zostało zmienione zdjęcie profilowe, odśwież profil z serwera
-    if (
-      editedUser.profileImageFile !== undefined ||
-      editedUser.profileImage.startsWith("blob:")
-    ) {
+    if (editedUser.profileImageFile !== undefined || editedUser.profileImage.startsWith('blob:')) {
       console.log("Odświeżam profil z serwera...");
-
+      
       // Krótkie opóźnienie żeby serwer zdążył zapisać plik
       setTimeout(async () => {
         try {
@@ -406,17 +389,17 @@ export function Profile({ username }: { username: string }) {
             const newImageUrl = profileData.profile_image_url
               ? `http://localhost${profileData.profile_image_url}?v=${cacheBreaker}`
               : "/api/placeholder/150/150";
-
-            setUserData((prev) => ({
+              
+            setUserData(prev => ({
               ...prev,
               profileImage: newImageUrl,
             }));
-
+            
             // Jeśli używaliśmy blob URL, zwolnij go
-            if (editedUser.profileImage.startsWith("blob:")) {
+            if (editedUser.profileImage.startsWith('blob:')) {
               URL.revokeObjectURL(editedUser.profileImage);
             }
-
+            
             console.log("Profil odświeżony z nowym zdjęciem:", newImageUrl);
           }
         } catch (err) {
