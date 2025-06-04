@@ -1,5 +1,12 @@
 import { useState, useEffect } from "react";
-import { Shield, Users, FileText, MessageSquare, RefreshCw, AlertTriangle } from "lucide-react";
+import {
+  Shield,
+  Users,
+  FileText,
+  MessageSquare,
+  RefreshCw,
+  AlertTriangle,
+} from "lucide-react";
 import Navbar from "./Navbar";
 import { useAdminReports } from "./useReports";
 
@@ -25,13 +32,21 @@ interface ReportedComment {
 }
 
 export function AdminPanel() {
-  const [activeTab, setActiveTab] = useState<"users" | "posts" | "comments">("users");
+  const [activeTab, setActiveTab] = useState<"users" | "posts" | "comments">(
+    "users"
+  );
   const [userReports, setUserReports] = useState<ReportedUser[]>([]);
   const [postReports, setPostReports] = useState<ReportedPost[]>([]);
   const [commentReports, setCommentReports] = useState<ReportedComment[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const { fetchUserReports, fetchPostReports, fetchCommentReports, isLoading, error } = useAdminReports();
+  const {
+    fetchUserReports,
+    fetchPostReports,
+    fetchCommentReports,
+    isLoading,
+    error,
+  } = useAdminReports();
 
   useEffect(() => {
     loadReports();
@@ -45,7 +60,7 @@ export function AdminPanel() {
         fetchPostReports(),
         fetchCommentReports(),
       ]);
-      
+
       setUserReports(users);
       setPostReports(posts);
       setCommentReports(comments);
@@ -80,7 +95,7 @@ export function AdminPanel() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
-      
+
       <div className="max-w-7xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="mb-6">
@@ -88,17 +103,23 @@ export function AdminPanel() {
             <div className="flex items-center">
               <Shield className="w-8 h-8 text-red-600 mr-3" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Panel Administracyjny</h1>
-                <p className="text-gray-600">Zarządzanie zgłoszeniami i moderacja treści</p>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  Panel Administracyjny
+                </h1>
+                <p className="text-gray-600">
+                  Zarządzanie zgłoszeniami i moderacja treści
+                </p>
               </div>
             </div>
-            
+
             <button
               onClick={handleRefresh}
               disabled={isRefreshing}
               className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`w-4 h-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`}
+              />
               Odśwież
             </button>
           </div>
@@ -115,7 +136,7 @@ export function AdminPanel() {
               </div>
             </div>
           </div>
-          
+
           <div className="bg-white rounded-lg p-4 shadow-sm border">
             <div className="flex items-center">
               <Users className="w-5 h-5 text-blue-500 mr-2" />
@@ -125,7 +146,7 @@ export function AdminPanel() {
               </div>
             </div>
           </div>
-          
+
           <div className="bg-white rounded-lg p-4 shadow-sm border">
             <div className="flex items-center">
               <FileText className="w-5 h-5 text-green-500 mr-2" />
@@ -135,7 +156,7 @@ export function AdminPanel() {
               </div>
             </div>
           </div>
-          
+
           <div className="bg-white rounded-lg p-4 shadow-sm border">
             <div className="flex items-center">
               <MessageSquare className="w-5 h-5 text-purple-500 mr-2" />
@@ -169,7 +190,7 @@ export function AdminPanel() {
                 <Users className="w-4 h-4 inline mr-2" />
                 Użytkownicy ({userReports.length})
               </button>
-              
+
               <button
                 onClick={() => setActiveTab("posts")}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
@@ -181,7 +202,7 @@ export function AdminPanel() {
                 <FileText className="w-4 h-4 inline mr-2" />
                 Posty ({postReports.length})
               </button>
-              
+
               <button
                 onClick={() => setActiveTab("comments")}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
@@ -201,7 +222,9 @@ export function AdminPanel() {
             {isLoading ? (
               <div className="flex justify-center items-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-                <span className="ml-3 text-gray-600">Ładowanie zgłoszeń...</span>
+                <span className="ml-3 text-gray-600">
+                  Ładowanie zgłoszeń...
+                </span>
               </div>
             ) : getActiveReports().length === 0 ? (
               <div className="text-center py-8">
@@ -240,13 +263,17 @@ interface ReportCardProps {
 
 function ReportCard({ report, type, onAction }: ReportCardProps) {
   const [isProcessing, setIsProcessing] = useState(false);
+  const {
+    dismissReport,
+    deleteContent,
+    error: apiError,
+    isLoading,
+  } = useAdminReports();
 
   const handleDismiss = async () => {
     setIsProcessing(true);
     try {
-      // TODO: Implement dismiss functionality
-      console.log("Dismissing report:", report.id);
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+      await dismissReport(type, report.id);
       onAction(); // Refresh the list
     } catch (err) {
       console.error("Error dismissing report:", err);
@@ -258,9 +285,28 @@ function ReportCard({ report, type, onAction }: ReportCardProps) {
   const handleTakeAction = async () => {
     setIsProcessing(true);
     try {
-      // TODO: Implement take action functionality (ban user, delete post/comment)
-      console.log("Taking action on report:", report.id);
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+      // Determine the ID to delete based on report type
+      let targetId: number | string;
+      if ("user_id" in report) {
+        targetId = report.user_id;
+      } else if ("post_id" in report) {
+        targetId = report.post_id;
+      } else if ("comment_id" in report) {
+        targetId = report.comment_id;
+      } else {
+        throw new Error("Invalid report type");
+      }
+
+      // Delete the content
+      await deleteContent(type, targetId);
+
+      // Attempt to dismiss the report after deleting content
+      try {
+        await dismissReport(type, report.id);
+      } catch (dismissErr) {
+        console.warn("Failed to dismiss report after deletion:", dismissErr);
+      }
+
       onAction(); // Refresh the list
     } catch (err) {
       console.error("Error taking action:", err);
@@ -270,10 +316,10 @@ function ReportCard({ report, type, onAction }: ReportCardProps) {
   };
 
   const getTargetId = () => {
-    if ('user_id' in report) return `User ID: ${report.user_id}`;
-    if ('post_id' in report) return `Post ID: ${report.post_id}`;
-    if ('comment_id' in report) return `Comment ID: ${report.comment_id}`;
-    return '';
+    if ("user_id" in report) return `User ID: ${report.user_id}`;
+    if ("post_id" in report) return `Post ID: ${report.post_id}`;
+    if ("comment_id" in report) return `Comment ID: ${report.comment_id}`;
+    return "";
   };
 
   return (
@@ -286,32 +332,40 @@ function ReportCard({ report, type, onAction }: ReportCardProps) {
             </span>
             <span className="text-sm text-gray-500 ml-2">#{report.id}</span>
           </div>
-          
+
           <p className="text-sm font-medium text-gray-900 mb-1">
             {getTargetId()}
           </p>
-          
+
           <p className="text-sm text-gray-700 mb-2">
             <span className="font-medium">Powód:</span> {report.reason}
           </p>
-          
+
           <p className="text-xs text-gray-500">
             Zgłoszone przez: User ID {report.reporter_id}
           </p>
+
+          {apiError && (
+            <p className="text-xs text-red-600 mt-2">
+              {apiError.includes("HTTP error: 404") && type === "users"
+                ? "Odrzucanie zgłoszeń użytkowników nie jest obecnie obsługiwane."
+                : apiError}
+            </p>
+          )}
         </div>
-        
+
         <div className="flex space-x-2 ml-4">
           <button
             onClick={handleDismiss}
-            disabled={isProcessing}
+            disabled={isProcessing || isLoading}
             className="px-3 py-1 text-xs bg-gray-200 text-gray-700 rounded hover:bg-gray-300 disabled:opacity-50"
           >
             {isProcessing ? "..." : "Odrzuć"}
           </button>
-          
+
           <button
             onClick={handleTakeAction}
-            disabled={isProcessing}
+            disabled={isProcessing || isLoading}
             className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50"
           >
             {isProcessing ? "..." : "Podejmij działanie"}
