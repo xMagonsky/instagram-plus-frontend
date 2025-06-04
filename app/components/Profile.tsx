@@ -50,14 +50,10 @@ export function Profile({ username }: { username: string }) {
   const [followingList, setFollowingList] = useState<User[]>([]);
   const { isPremium, loading: premiumLoading } = usePremiumStatus();
 
-
-  
-
   useEffect(() => {
     setUserId(localStorage.getItem("user_id"));
     setCurrentUsername(localStorage.getItem("username"));
   }, []);
-
 
   useEffect(() => {
     if (currentUsername && username) {
@@ -83,7 +79,7 @@ export function Profile({ username }: { username: string }) {
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [showAddPost, setShowAddPost] = useState(false);
 
-    // Nasłuchuj eventu z reklam do otwierania edycji profilu
+  // Nasłuchuj eventu z reklam do otwierania edycji profilu
   useEffect(() => {
     const handleOpenEditProfile = () => {
       if (isOwnProfile) {
@@ -96,8 +92,6 @@ export function Profile({ username }: { username: string }) {
       window.removeEventListener("openEditProfile", handleOpenEditProfile);
     };
   }, [isOwnProfile]);
-
-
 
   // Pobieranie profilu użytkownika
   useEffect(() => {
@@ -123,8 +117,6 @@ export function Profile({ username }: { username: string }) {
         }
 
         const profileData = await response.json();
-        
-
 
         setUserData({
           username: profileData.username || username || "",
@@ -364,11 +356,14 @@ export function Profile({ username }: { username: string }) {
     // Natychmiast aktualizuj dane użytkownika
     setUserData(editedUser);
     setShowEditProfile(false);
-    
+
     // Jeśli zostało zmienione zdjęcie profilowe, odśwież profil z serwera
-    if (editedUser.profileImageFile !== undefined || editedUser.profileImage.startsWith('blob:')) {
+    if (
+      editedUser.profileImageFile !== undefined ||
+      editedUser.profileImage.startsWith("blob:")
+    ) {
       console.log("Odświeżam profil z serwera...");
-      
+
       // Krótkie opóźnienie żeby serwer zdążył zapisać plik
       setTimeout(async () => {
         try {
@@ -389,17 +384,17 @@ export function Profile({ username }: { username: string }) {
             const newImageUrl = profileData.profile_image_url
               ? `http://localhost${profileData.profile_image_url}?v=${cacheBreaker}`
               : "/api/placeholder/150/150";
-              
-            setUserData(prev => ({
+
+            setUserData((prev) => ({
               ...prev,
               profileImage: newImageUrl,
             }));
-            
+
             // Jeśli używaliśmy blob URL, zwolnij go
-            if (editedUser.profileImage.startsWith('blob:')) {
+            if (editedUser.profileImage.startsWith("blob:")) {
               URL.revokeObjectURL(editedUser.profileImage);
             }
-            
+
             console.log("Profil odświeżony z nowym zdjęciem:", newImageUrl);
           }
         } catch (err) {
