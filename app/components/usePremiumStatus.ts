@@ -13,7 +13,7 @@ export function usePremiumStatus() {
         return;
       }
 
-      const response = await fetch(`http://localhost:5069/profile/${userId}`, {
+      const response = await fetch(`http://localhost:5069/dupa/${userId}`, {
         method: 'GET',
         credentials: 'include',
         headers: {
