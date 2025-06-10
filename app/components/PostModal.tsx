@@ -64,7 +64,7 @@ export function PostModal({
     const fetchComments = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5069/posts/${post.id}/comments`,
+          `http://localhost:5069/comments/post/${post.id}`,
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -206,7 +206,7 @@ export function PostModal({
 
     try {
       const response = await fetch(
-        `http://localhost:5069/posts/${post.id}/comments`,
+        `http://localhost:5069/comments/post/${post.id}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -222,7 +222,7 @@ export function PostModal({
 
       // Fetch updated comments
       const commentsResponse = await fetch(
-        `http://localhost:5069/posts/${post.id}/comments`,
+        `http://localhost:5069/comments/post/${post.id}`,
         {
           method: "GET",
           headers: { "Content-Type": "application/json" },
@@ -262,7 +262,7 @@ export function PostModal({
 
     try {
       const response = await fetch(
-        `http://localhost:5069/posts/${post.id}/comments/${commentId}`,
+        `http://localhost:5069/comments/${commentId}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -298,7 +298,7 @@ export function PostModal({
 
     try {
       const response = await fetch(
-        `http://localhost:5069/posts/${post.id}/comments/${commentId}`,
+        `http://localhost:5069/comments/${commentId}`,
         {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },

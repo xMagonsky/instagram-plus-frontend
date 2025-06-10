@@ -226,7 +226,7 @@ export function useAdminReports() {
 
   const fetchCommentPostId = async (commentId: number): Promise<number> => {
     try {
-      const response = await fetch(`http://localhost:5069/posts/comments/${commentId}`, {
+      const response = await fetch(`http://localhost:5069/comments/${commentId}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -302,7 +302,7 @@ export function useAdminReports() {
       } else {
         // Fetch post_id for comment
         const postId = await fetchCommentPostId(Number(id));
-        url = `http://localhost:5069/posts/${postId}/comments/${id}`;
+        url = `http://localhost:5069/comments/${id}`;
       }
 
       const response = await fetch(url, {
