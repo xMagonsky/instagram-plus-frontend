@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Navbar from "./Navbar";
 import { useAdminReports } from "./useReports";
+import { NavLink } from "react-router";
 
 interface ReportedUser {
   id: number;
@@ -270,6 +271,73 @@ function ReportCard({ report, type, onAction }: ReportCardProps) {
     isLoading,
   } = useAdminReports();
 
+  // State for reported content
+  const [content, setContent] = useState<any>(null);
+  const [contentLoading, setContentLoading] = useState(false);
+  const [contentError, setContentError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchContent = async () => {
+      setContentLoading(true);
+      setContentError(null);
+      try {
+        if (type === "users" && "user_id" in report) {
+          // Fetch user info
+          const res = await fetch(
+            `http://localhost:5069/profile/${report.user_id}`, {
+              credentials: "include",
+            }
+          );
+          if (!res.ok)
+            throw new Error("Nie udało się pobrać danych użytkownika");
+          const data = await res.json();
+          setContent({
+            username: data.username,
+            name: data.name,
+            surname: data.surname,
+            profile_image_url: data.profile_image_url,
+            description: data.description,
+          });
+        } else if (type === "posts" && "post_id" in report) {
+          // Fetch post info
+          const res = await fetch(
+            `http://localhost:5069/posts/${report.post_id}`, {
+              credentials: "include",
+            }
+          );
+          if (!res.ok) throw new Error("Nie udało się pobrać danych posta");
+          const data = await res.json();
+          setContent({
+            image_url: data.image_url
+              ? `http://localhost${data.image_url}`
+              : null,
+            description: data.description,
+            author_username: data.author_username,
+          });
+        } else if (type === "comments" && "comment_id" in report) {
+          // Fetch comment info
+          const res = await fetch(
+            `http://localhost:5069/comments/${report.comment_id}`, {
+              credentials: "include",
+            }
+          );
+          if (!res.ok) throw new Error("Nie udało się pobrać komentarza");
+          const data = await res.json();
+          setContent({
+            content: data.content,
+            author_username: data.author_username,
+          });
+        }
+      } catch (err: any) {
+        setContentError(err.message || "Błąd podczas pobierania treści");
+      } finally {
+        setContentLoading(false);
+      }
+    };
+    fetchContent();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [report, type]);
+
   const handleDismiss = async () => {
     setIsProcessing(true);
     try {
@@ -336,6 +404,97 @@ function ReportCard({ report, type, onAction }: ReportCardProps) {
           <p className="text-sm font-medium text-gray-900 mb-1">
             {getTargetId()}
           </p>
+
+          {/* Reported content display */}
+          <div className="mb-2">
+            {contentLoading ? (
+              <span className="text-xs text-gray-400">Ładowanie treści...</span>
+            ) : contentError ? (
+              <span className="text-xs text-red-500">{contentError}</span>
+            ) : content ? (
+              <div className="bg-gray-100 rounded p-2 text-xs text-gray-800">
+                {type === "users" && (
+                  <div className="flex items-center gap-2">
+                    {content.profile_image_url && (
+                      <img
+                        src={`http://localhost${content.profile_image_url}`}
+                        alt="avatar"
+                        className="w-8 h-8 rounded-full object-cover"
+                      />
+                    )}
+                    <div>
+                      <NavLink
+                        to={`/profile/${content.username}`}
+                        className={({ isActive }) =>
+                          `font-semibold text-blue-600 hover:underline` +
+                          (isActive ? " underline" : "")
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {content.username}
+                      </NavLink>
+                      <div>
+                        {content.name} {content.surname}
+                      </div>
+                      {content.description && (
+                        <div className="text-gray-500">
+                          {content.description}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {type === "posts" && (
+                  <div className="flex items-center gap-2">
+                    {content.image_url && (
+                      <img
+                        src={content.image_url}
+                        alt="post"
+                        className="w-16 h-16 object-cover rounded"
+                      />
+                    )}
+                    <div>
+                      <div className="font-semibold">
+                        Autor:{" "}
+                        <NavLink
+                          to={`/profile/${content.author_username}`}
+                          className={({ isActive }) =>
+                            `text-blue-600 hover:underline` +
+                            (isActive ? " underline" : "")
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {content.author_username}
+                        </NavLink>
+                      </div>
+                      <div>{content.description}</div>
+                    </div>
+                  </div>
+                )}
+                {type === "comments" && (
+                  <div>
+                    <div className="font-semibold">
+                      Autor:{" "}
+                      <NavLink
+                        to={`/profile/${content.author_username}`}
+                        className={({ isActive }) =>
+                          `text-blue-600 hover:underline` +
+                          (isActive ? " underline" : "")
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {content.author_username}
+                      </NavLink>
+                    </div>
+                    <div>{content.content}</div>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
 
           <p className="text-sm text-gray-700 mb-2">
             <span className="font-medium">Powód:</span> {report.reason}
