@@ -102,7 +102,7 @@ export function AddPost({ onPostAdded, onCancel, onRefetch }: AddPostProps) {
   const isButtonEnabled = image && description.trim() && !isLoading;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4 font-sans">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 font-sans">
       <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-lg">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-semibold text-gray-900">Nowy post</h2>

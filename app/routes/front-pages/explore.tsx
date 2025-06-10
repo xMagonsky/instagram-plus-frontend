@@ -122,7 +122,7 @@ export default function Explore() {
                         alt={`Post by ${post.author_name}`}
                         className="object-cover w-full h-full"
                       />
-                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
+                      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm bg-opacity-0 group-hover:bg-opacity-50 transition-all flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
                         {/* Report button - top right corner */}
                         {!isCurrentUserPost(post) && (
                           <div 

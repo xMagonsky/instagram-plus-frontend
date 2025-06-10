@@ -617,7 +617,7 @@ export function Profile({ username }: { username: string }) {
                   alt={`Post ${post.id}`}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black bg-opacity-30 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity pointer-events-none">
+                <div className="absolute inset-0 bg-black/50 backdrop-blur-sm opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity pointer-events-none">
                   <span className="flex items-center mx-2">
                     <svg
                       className="w-5 h-5 mr-1"

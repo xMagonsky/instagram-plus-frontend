@@ -175,7 +175,7 @@ export function AccountSettingsModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center">
       <div className="bg-white p-6 rounded-lg max-w-md w-full relative">
         {/* Kontener dla powiadomień */}
         <div className="absolute top-4 right-4 space-y-2">
@@ -295,7 +295,7 @@ export function AccountSettingsModal({
 
         {/* Modal potwierdzający usunięcie */}
         {showDeleteConfirm && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+          <div className="fixed inset-0 bg-black backdrop-blur-md flex items-center justify-center">
             <div className="bg-white p-6 rounded-lg max-w-sm w-full">
               <h3 className="text-lg font-semibold mb-4">
                 Potwierdź usunięcie konta
